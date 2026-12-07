@@ -1,0 +1,8 @@
+{
+  "db": "vectors",
+  "tx_id": 14,
+  "alh": "ea643f278bd553072aea9a033c8d9128c9c76b3a2bf79425e98b2e143fc58362",
+  "signed_payload": "00000007766563746f7273000000000000000eea643f278bd553072aea9a033c8d9128c9c76b3a2bf79425e98b2e143fc58362",
+  "public_key": "0446556114a2779164a9ea0c1d7e0363bbb24dad99d68af0c34511ae979ba5857ddddc06a88e46d7afffd35284299c04c8afd1bb48eda227e9d35c624732438c06",
+  "signature_check": "schema.ImmutableState.CheckSignature: ok (see state_signature.json)"
+}

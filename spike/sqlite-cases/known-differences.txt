@@ -1,0 +1,1 @@
+# Labels of DIFF lines that are known, reported plan differences (one per line).

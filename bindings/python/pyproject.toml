@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Metadata for the immu-sqlite wheels. The wheels are assembled by
+# tools/package.py from the release tarballs (one per platform, with the
+# prebuilt binary next to __init__.py); see docs/releasing.md.
+[project]
+name = "immu-sqlite"
+version = "0.1.0"
+description = "SQLite extension that makes selected tables tamper-evident, with immudb-compatible proofs"
+readme = "README.md"
+license = "AGPL-3.0-only"
+requires-python = ">=3.9"
+keywords = ["sqlite", "sqlite-extension", "tamper-evident", "immudb", "merkle-tree", "audit", "ledger"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+  "Topic :: Security :: Cryptography",
+]
+
+[project.urls]
+Homepage = "https://github.com/codenotary/immu-sqlite"
+Issues = "https://github.com/codenotary/immu-sqlite/issues"

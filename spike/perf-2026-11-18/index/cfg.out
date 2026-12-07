@@ -1,0 +1,24 @@
+mem0 r1 engine immu-idx ts memory cache 0 flush 0: 3000 tx in 29.75 s wall 8.41 s cpu; checkpoints 5.56 s wall 2.48 s cpu, 733.0 MiB to main; syncs 2810
+mem0 r1 new_order      1331     11478      2473     734.8       0.0     23.0   133.1    29.1   516.3   536.9   538.6    0.00
+mem0 r1 payment        1287      2536       557     173.8       0.0      4.0    23.8     2.4    91.3    93.0    93.1    0.00
+mem0 r1 delivery        134     37384     13678    2966.0       0.0    130.8   784.5     0.0  3053.4  3053.4  3053.4  305.10
+file0 r1 engine immu-idx ts FILE cache 0 flush 0: 3000 tx in 73.38 s wall 13.76 s cpu; checkpoints 20.12 s wall 3.73 s cpu, 910.0 MiB to main; syncs 2897
+file0 r1 new_order      1331     23451      4386     734.8    1230.0     23.0   133.1    29.1   516.3   536.9   538.6    0.00
+file0 r1 payment        1287      6826      1147     173.8     178.6      4.0    23.8     2.4    91.3    93.0    93.1    0.00
+file0 r1 delivery        134     92886     19612    2966.0    6768.4    130.8   784.5     0.0  3053.4  3053.4  3053.4  305.10
+mem64 r1 engine immu-idx ts memory cache 65536 flush 0: 3000 tx in 41.82 s wall 8.68 s cpu; checkpoints 7.07 s wall 3.05 s cpu, 815.3 MiB to main; syncs 2843
+mem64 r1 new_order      1331     15695      2478     734.8       0.0     23.0   133.1    29.1   516.3   536.9   538.6    0.00
+mem64 r1 payment        1287      3349       568     173.8       0.0      4.0    23.8     2.4    91.3    93.0    93.1    0.00
+mem64 r1 delivery        134     66400     11445    2908.6       0.0    130.8   784.5     0.0  3053.4  3053.4  3053.4    0.00
+mem0 r2 engine immu-idx ts memory cache 0 flush 0: 3000 tx in 55.74 s wall 9.01 s cpu; checkpoints 9.56 s wall 3.14 s cpu, 858.8 MiB to main; syncs 2876
+mem0 r2 new_order      1331     21374      2464     734.8       0.0     23.0   133.1    29.1   516.3   536.9   538.6    0.00
+mem0 r2 payment        1287      3907       549     173.8       0.0      4.0    23.8     2.4    91.3    93.0    93.1    0.00
+mem0 r2 delivery        134     83899     13401    2966.0       0.0    130.8   784.5     0.0  3053.4  3053.4  3053.4  305.10
+file0 r2 engine immu-idx ts FILE cache 0 flush 0: 3000 tx in 50.69 s wall 12.34 s cpu; checkpoints 13.16 s wall 3.08 s cpu, 807.8 MiB to main; syncs 2846
+file0 r2 new_order      1331     16636      4068     734.8    1230.0     23.0   133.1    29.1   516.3   536.9   538.6    0.00
+file0 r2 payment        1287      4643      1066     173.8     178.6      4.0    23.8     2.4    91.3    93.0    93.1    0.00
+file0 r2 delivery        134     63845     17826    2966.0    6768.4    130.8   784.5     0.0  3053.4  3053.4  3053.4  305.10
+mem64 r2 engine immu-idx ts memory cache 65536 flush 0: 3000 tx in 22.35 s wall 7.17 s cpu; checkpoints 7.22 s wall 2.32 s cpu, 708.4 MiB to main; syncs 2789
+mem64 r2 new_order      1331      6789      2114     734.8       0.0     23.0   133.1    29.1   516.3   536.9   538.6    0.00
+mem64 r2 payment        1287      1724       480     173.8       0.0      4.0    23.8     2.4    91.3    93.0    93.1    0.00
+mem64 r2 delivery        134     26216     10118    2908.6       0.0    130.8   784.5     0.0  3053.4  3053.4  3053.4    0.00

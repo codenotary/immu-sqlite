@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Trial harness: immu-sqlite loaded into a beads_rust database through
+# rusqlite (bundled SQLite) + load_extension. Same rusqlite pin as the W6
+# wrapper, so `cargo build --offline` works from the local registry.
+[package]
+name = "beads-immu-trial"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-only"
+
+[dependencies]
+rusqlite = { version = "=0.32.1", features = ["bundled", "load_extension"] }

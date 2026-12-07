@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>immu-sqlite monitor</title>
+<link rel="stylesheet" href="flow.css">
+</head>
+<body>
+<main class="mx">
+  <header class="mx-head">
+    <div class="mx-id">
+      <svg class="mx-mascot" id="mascot" viewBox="0 0 64 64" aria-hidden="true"></svg>
+      <div class="mx-id-text">
+        <div class="mx-title">immu-sqlite <span id="chips"></span></div>
+        <div class="mx-say" id="say">Waking up…</div>
+      </div>
+    </div>
+    <div class="mx-kpis" id="kpis"></div>
+  </header>
+
+  <div class="mx-map-wrap">
+    <svg class="mx-map" id="map" viewBox="0 0 1320 540" role="img" aria-label="Flow from the application through transactions and the WAL to the database file and the immudb ledger"></svg>
+  </div>
+
+  <div class="mx-foot">
+    <div class="mx-legend">
+      <span class="t-query"><i></i>transactions</span><span class="t-read"><i></i>reads</span>
+      <span class="t-wal"><i></i>WAL</span><span class="t-buffer"><i></i>checkpoints</span><span class="t-ledger"><i></i>ledger</span>
+    </div>
+    <div class="mx-poke" id="poke" hidden></div>
+    <div class="mx-snap" id="snap"></div>
+  </div>
+
+  <section class="mx-trouble">
+    <h2>Troubleshooting</h2>
+    <div class="mx-cards" id="trouble"></div>
+  </section>
+
+  <section class="mx-conns">
+    <h2>Connections <small id="conn-note"></small></h2>
+    <div class="mx-table-wrap"><table id="conns"><thead><tr>
+      <th></th><th>name</th><th>pid</th><th>journal</th><th>sync</th><th>auto&shy;ckpt</th><th>temp</th><th>tx/s</th><th>lock p99</th><th>open tx</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+  <p class="mx-note" id="db"></p>
+</main>
+<script src="flow.js"></script>
+</body>
+</html>

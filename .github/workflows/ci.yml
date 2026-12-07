@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Build and test on every push and pull request (docs/phase6-release.md,
+# R1.2, R1.4, R1.5). Windows waits for an immu.dll rule (R1.3).
+# For now CI tests the extension on its own (make test-core): no immudb
+# server and no Go. The immudb comparisons run locally with make test.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: make test-core (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # x86_64 Linux also covers the portable SHA-256 path (no SHA-NI use, R1.4).
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip
+      # The pinned SQLite download; changes only when the Makefile's pin does.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            build/sqlite-dl
+            build/sqlite-amalgamation-*
+          key: sqlite-${{ hashFiles('Makefile') }}
+      - name: Toolchain
+        run: |
+          cc --version
+          python3 --version
+      - run: make sqlite
+      - run: make test-core
+      - name: Keep logs on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-logs-${{ matrix.os }}
+          path: |
+            build/**/*.log
+            build/**/*.out
+          if-no-files-found: ignore
+          retention-days: 7
+
+  sanitize:
+    name: make sanitize (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            build/sqlite-dl
+            build/sqlite-amalgamation-*
+          key: sqlite-${{ hashFiles('Makefile') }}
+      - run: make sanitize
+        env:
+          # Leak checking is supported by ASan on Linux only (R1.5). The
+          # runner context is available in step env, not in job env.
+          ASAN_OPTIONS: ${{ runner.os == 'Linux' && 'detect_leaks=1' || '' }}
+
+  dist:
+    name: make dist (${{ matrix.os }})
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends unzip
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            build/sqlite-dl
+            build/sqlite-amalgamation-*
+          key: sqlite-${{ hashFiles('Makefile') }}
+      # make dist runs test-dist first, so one step does both.
+      - run: make IMMUDB=0 dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: immu-sqlite-${{ matrix.os }}
+          path: build/dist/*.tar.gz
+          retention-days: 14

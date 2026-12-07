@@ -1,0 +1,36 @@
+--- bench/tpcc/tpcc.c	2026-11-18 19:58:33
++++ build/perf-research/index/tpcc.c	2026-11-18 21:18:08
+@@ -84,6 +84,8 @@
+   if (g_immu && immu_register(db) != SQLITE_OK) die(db, "immu_register");
+   ex(db, "PRAGMA busy_timeout = 10000; PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA wal_autocheckpoint = 0; PRAGMA temp_store = MEMORY");
+   if (g_fullfsync) ex(db, "PRAGMA fullfsync = ON; PRAGMA checkpoint_fullfsync = ON");
++  if (getenv("PR_CACHE")) { char q[64]; snprintf(q, sizeof q, "PRAGMA cache_size = -%s", getenv("PR_CACHE")); ex(db, q); }
++  if (getenv("PR_TS")) { char q[64]; snprintf(q, sizeof q, "PRAGMA temp_store = %s", getenv("PR_TS")); ex(db, q); }
+   return db;
+ }
+ static sqlite3_stmt *prep(sqlite3 *db, const char *sql) { sqlite3_stmt *s; if (sqlite3_prepare_v3(db, sql, -1, SQLITE_PREPARE_PERSISTENT, &s, NULL) != SQLITE_OK) die(db, sql); return s; }
+@@ -111,8 +113,14 @@
+   "CREATE TABLE stock (s_w_id INTEGER, s_i_id INTEGER, s_quantity INTEGER, s_dist_01 TEXT, s_dist_02 TEXT, s_dist_03 TEXT, s_dist_04 TEXT, s_dist_05 TEXT, s_dist_06 TEXT, s_dist_07 TEXT, s_dist_08 TEXT, s_dist_09 TEXT, s_dist_10 TEXT, s_ytd INTEGER, s_order_cnt INTEGER, s_remote_cnt INTEGER, s_data TEXT, PRIMARY KEY (s_w_id, s_i_id)) STRICT;";
+ static const char *TABLES[] = { "warehouse", "district", "customer", "history", "new_order", "orders", "order_line", "item", "stock" };
+ 
++#ifdef IMMU_PR_FLUSH
++extern int immu_pr_defer; int immu_pr_flush(sqlite3 *db); void immu_pr_drop(void);
++#define PRF(db) do { if (immu_pr_defer && immu_pr_flush(db) != SQLITE_OK) die(db, "pr_flush"); } while (0)
++#else
++#define PRF(db) do { } while (0)
++#endif
+ static int batch_rows = 0;
+-static void tick(sqlite3 *db, int rows) { batch_rows += rows; if (batch_rows >= 900) { ex(db, "COMMIT; BEGIN"); batch_rows = 0; } }
++static void tick(sqlite3 *db, int rows) { batch_rows += rows; if (batch_rows >= 900) { PRF(db); ex(db, "COMMIT; BEGIN"); batch_rows = 0; } }
+ 
+ static double load(void) {
+   for (const char *x = "\0-wal\0-shm\0"; ; ) { char f[4096]; snprintf(f, sizeof f, "%s%s", g_db, x); unlink(f); x += strlen(x) + 1; if (!*x) break; }
+@@ -178,7 +186,7 @@
+       }
+     }
+   }
+-  ex(db, "COMMIT");
++  PRF(db); ex(db, "COMMIT");
+   sqlite3_finalize(it); sqlite3_finalize(wh); sqlite3_finalize(st); sqlite3_finalize(di); sqlite3_finalize(cu); sqlite3_finalize(hi); sqlite3_finalize(orr); sqlite3_finalize(ol); sqlite3_finalize(no);
+   ex(db, "PRAGMA wal_checkpoint(TRUNCATE); ANALYZE");
+   double t = now_s() - t0;

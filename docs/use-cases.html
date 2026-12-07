@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>immu-sqlite use cases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a vertical deck of full-height slides; each use case is one ledger page:
+   scenario on the left, evidence and the strongest objection on the right. */
+:root{
+  --paper:#edf1ef; --panel:#f8faf9; --ink:#15233b; --muted:#56637a; --rule:#c9d2d0;
+  --accent:#0b6b6b; --accent-soft:#d5e8e6; --caveat:#9a4a06; --caveat-soft:#f6e6d2;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f1721; --panel:#172230; --ink:#e4e9ef; --muted:#9aa7b8; --rule:#2c3a4b;
+    --accent:#55c4b8; --accent-soft:#143a3a; --caveat:#f0aa55; --caveat-soft:#3a2a14;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f1721; --panel:#172230; --ink:#e4e9ef; --muted:#9aa7b8; --rule:#2c3a4b;
+  --accent:#55c4b8; --accent-soft:#143a3a; --caveat:#f0aa55; --caveat-soft:#3a2a14;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+main{height:100%;overflow-y:auto;scroll-snap-type:y proximity;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){main{scroll-behavior:auto}}
+section{min-height:100%;scroll-snap-align:start;padding:40px 24px 84px;display:flex;border-bottom:1px solid var(--rule)}
+.wrap{width:100%;max-width:1120px;margin:auto;display:flex;flex-direction:column;gap:22px}
+.eyebrow{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:.04em;text-transform:uppercase;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+h1,h2{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance;line-height:1.08}
+h1{font-size:clamp(40px,6.4vw,76px)}
+h2{font-size:clamp(28px,3.8vw,44px)}
+h3{font-family:var(--mono);font-weight:500;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+p{margin:0}
+.lede{font-size:clamp(17px,1.7vw,21px);max-width:62ch;color:var(--ink)}
+.muted{color:var(--muted)}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:18px}
+ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+li::marker{color:var(--accent)}
+.src{font-size:12.5px;white-space:nowrap}
+dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:6px 14px}
+dt{font-family:var(--mono);font-size:12.5px;color:var(--muted);padding-top:2px;text-transform:uppercase;letter-spacing:.04em}
+dd{margin:0}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:16px 18px}
+.objection{background:var(--caveat-soft);border-left:4px solid var(--caveat);border-radius:0 6px 6px 0;padding:14px 16px}
+.objection h3{color:var(--caveat)}
+pre{margin:0;font-family:var(--mono);font-size:13px;line-height:1.5;background:var(--accent-soft);border-radius:6px;padding:12px 14px;overflow-x:auto}
+code{font-family:var(--mono);font-size:.9em}
+.fit{display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+.fit i{display:block;width:90px;height:8px;border-radius:4px;background:linear-gradient(to right,var(--accent) calc(var(--v)*10%),var(--rule) 0)}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--mono);font-weight:500;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+td.n{font-family:var(--mono);color:var(--accent);width:2.5em}
+.tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.tests .panel b{display:block;font-family:var(--display);font-size:20px;margin-bottom:4px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 24px;background:var(--paper);border-top:1px solid var(--rule);font-family:var(--mono);font-size:13px}
+nav button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:5px;padding:6px 14px;cursor:pointer}
+nav button:hover{border-color:var(--accent);color:var(--accent)}
+nav .where{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btns{display:flex;gap:8px}
+@media (max-width:480px){section{padding:28px 16px 80px}nav{padding:10px 16px}dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main id="deck">
+
+<section id="start" data-title="Title"><div class="wrap">
+  <div class="eyebrow">immu-sqlite 0.1.0 · review · 16 Nov 2026</div>
+  <h1>Five use cases that hold up</h1>
+  <p class="lede">Where a tamper-evident SQLite file earns its place, who would buy it, the evidence, and the strongest objection to each.</p>
+  <div class="cols">
+    <div class="panel"><h3>Method</h3><p>Repo review (README, plan, threat model, operating notes, pharmacy example), then six research agents covering ten candidate domains. Each returned a scenario, sourced facts, incumbents and a fit score from 1 to 10.</p></div>
+    <div class="panel"><h3>Limit of the research</h3><p>The agents had no web search, only direct fetches of primary pages. Every fact shown here was confirmed in a fetched source. Claims they could not confirm are left out or marked.</p></div>
+  </div>
+</div></section>
+
+<section id="review" data-title="What it is"><div class="wrap">
+  <div class="eyebrow">Review</div>
+  <h2>What the extension gives you, and what it does not</h2>
+  <div class="cols">
+    <div class="stack">
+      <div><h3>It does</h3><ul>
+        <li>Makes selected tables tamper-evident in the app's existing SQLite file. One committed SQLite transaction is one immudb transaction, byte-identical.</li>
+        <li>Signed states (ECDSA P-256, key stays with the host), inclusion and consistency proofs, a standalone C verifier without SQLite.</li>
+        <li>Current-value and absence proofs with the opt-in index. immudb has neither.</li>
+        <li><code>immu-ship</code> replicates to an immudb server and catches up after offline periods. A fork or rollback freezes the local ledger.</li>
+        <li>Single C99 file, no dependencies, AGPL-3.0-only. Run from C, Python, Node, Bun, Rust and the CLI.</li>
+      </ul></div>
+      <div class="tablebox"><table>
+        <tr><th>Measured (M4 Max, WAL, FULL)</th><th>Result</th></tr>
+        <tr><td>Single-row durable insert</td><td>0.94× plain SQLite</td></tr>
+        <tr><td>100-row transaction</td><td>0.72× plain SQLite</td></tr>
+        <tr><td>Point read</td><td>same as plain SQLite</td></tr>
+        <tr><td>Prove / verify a row</td><td>37 µs / 42 µs</td></tr>
+        <tr><td>4 writers, separate checkpointer</td><td>0.81× at plain SQLite's p99</td></tr>
+      </table></div>
+    </div>
+    <div class="stack">
+      <div class="objection"><h3>It does not</h3><ul>
+        <li>Prevent tampering. Anyone who can write the file can change it; a verifier detects it.</li>
+        <li>Detect a full consistent rewrite or a rollback unless a signed state sits outside the device. The interval between shipments is the rollback window.</li>
+        <li>Prove that what the app wrote was true.</li>
+        <li>Carry any certification. It is pre-release 0.1.0.</li>
+      </ul></div>
+      <div class="panel"><h3>A hosted immudb closes part of this</h3>
+        <div class="tablebox"><table>
+          <tr><th>Limit</th><th>With an immudb server off the device</th></tr>
+          <tr><td>Tampering is not prevented</td><td><b>Partly.</b> The file can still be changed, but the server holds an independent copy the device holder cannot alter. Clients verify against the server, and the replica can be promoted as the record.</td></tr>
+          <tr><td>Rewrite or rollback goes unseen</td><td><b>Solved, up to the shipping lag.</b> <code>immu-ship</code> streams every transaction; a fork or a file behind the replica freezes the local ledger.</td></tr>
+          <tr><td>Truth of what was written</td><td><b>Not solved.</b> The server only fixes the order: nothing can be inserted before transactions it already holds. Records that must not depend on the device go straight to immudb, as the pharmacy example's controlled-drug register does.</td></tr>
+        </table></div>
+        <p class="muted" style="margin-top:10px">This holds only if someone other than the device operator runs the server: the vendor, the counterparty or a regulator.</p>
+      </div>
+      <div><h3>Costs and gaps that shape the use cases</h3><ul>
+        <li>About 6× the bytes per ledgered row.</li>
+        <li><code>synchronous = FULL</code> is mandatory; one writer is the recommended shape.</li>
+        <li>Only macOS arm64 builds were run. Go, Java, .NET, Android and WASM are untested.</li>
+      </ul></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="test" data-title="The test"><div class="wrap">
+  <div class="eyebrow">Selection</div>
+  <h2>A use case is justified when three things are true together</h2>
+  <div class="tests">
+    <div class="panel"><b>1. The record is made on the device</b>Offline or embedded capture, in an app that already keeps its state in SQLite.</div>
+    <div class="panel"><b>2. Someone will dispute it later</b>An auditor, regulator, customer or court who does not trust whoever operates the device or the server.</div>
+    <div class="panel"><b>3. A state can leave the device</b>An anchor the device operator does not control, and a signing key the app user cannot reach.</div>
+  </div>
+  <div class="tablebox"><table>
+    <tr><th>#</th><th>Use case</th><th>Buyer</th><th>Fit (research agent's score)</th></tr>
+    <tr><td class="n">1</td><td><a href="#edge-devices">Security and audit log on Linux edge devices</a></td><td>Device OEM facing the Cyber Resilience Act</td><td><span class="fit" style="--v:7"><i></i>7 / 10</span></td></tr>
+    <tr><td class="n">2</td><td><a href="#inspections">Offline inspection and maintenance sign-off</a></td><td>Inspection-app ISV, contractor quality head</td><td><span class="fit" style="--v:7"><i></i>7 / 10</span></td></tr>
+    <tr><td class="n">3</td><td><a href="#books-and-tills">Books and tills in SMB software</a></td><td>Accounting and POS software publisher</td><td><span class="fit" style="--v:6.5"><i></i>6.5 / 10</span></td></tr>
+    <tr><td class="n">4</td><td><a href="#ai-agents">Audit trail for AI agents</a></td><td>Agent runtime or agent-monitoring vendor</td><td><span class="fit" style="--v:6"><i></i>6 / 10</span></td></tr>
+    <tr><td class="n">5</td><td><a href="#gxp-instruments">GxP instruments and dispensing records</a></td><td>Lab instrument or pharmacy system OEM</td><td><span class="fit" style="--v:6"><i></i>6 / 10</span></td></tr>
+  </table></div>
+  <p class="muted">In all five the buyer is a software or device vendor who embeds the extension. None is a product an end customer buys on its own.</p>
+</div></section>
+
+<section id="edge-devices" data-title="1 · Edge devices"><div class="wrap">
+  <div class="eyebrow">Use case 1 <span class="fit" style="--v:7"><i></i>7 / 10</span></div>
+  <h2>Security and audit log on Linux edge devices</h2>
+  <p class="lede">Charge controllers and industrial gateways must record security events and protect stored data under the EU Cyber Resilience Act, and they are often offline.</p>
+  <div class="cols">
+    <div class="stack">
+      <dl>
+        <dt>Buyer</dt><dd>OEM of embedded-Linux charge controllers or industrial gateways.</dd>
+        <dt>Ledgered</dt><dd>Security events, configuration, tariff and firmware changes, transaction records outside the certified meter.</dd>
+        <dt>Signs</dt><dd>TPM or secure-element key on the device.</dd>
+        <dt>Anchor</dt><dd>Operator backend or immudb through <code>immu-ship</code>, whenever a link exists.</dd>
+        <dt>Verifies</dt><dd>Operator, auditor or market-surveillance body with the C verifier.</dd>
+      </dl>
+      <pre>SELECT immu_init('cp-0417');
+SELECT immu_enable('security_events', 'append_only');
+SELECT immu_enable('tariff_config');   -- versioned</pre>
+      <div><h3>Why not what exists</h3><ul>
+        <li>Remote syslog fails offline and proves nothing about the local store.</li>
+        <li>journald sealing covers log files, not application rows, and gives a third party no per-row proof.</li>
+      </ul></div>
+    </div>
+    <div class="stack">
+      <div><h3>Evidence</h3><ul>
+        <li>CRA Annex I requires products to record "relevant internal activity, including the access to or modification of data" and to protect stored data against unauthorised modification. <a class="src" href="https://www.european-cyber-resilience-act.com/Cyber_Resilience_Act_Annex_1.html">Annex I (mirror)</a></li>
+        <li>Reporting duties apply from 11 Sep 2026, the main obligations from 11 Dec 2027. <a class="src" href="https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act">EU Commission</a></li>
+        <li>The EVerest charging stack (libocpp) already requires SQLite. <a class="src" href="https://raw.githubusercontent.com/EVerest/libocpp/main/CMakeLists.txt">libocpp</a></li>
+        <li>OCMF signs each meter record on its own; it has no hash chain, so nothing proves the set is complete. <a class="src" href="https://github.com/SAFE-eV/OCMF-Open-Charge-Metering-Format/blob/master/OCMF-en.md">OCMF spec</a></li>
+        <li>Attackers remove logs: KillDisk clears event logs, Triton overwrote its own program. <a class="src" href="https://attack.mitre.org/techniques/T0872/">MITRE T0872</a></li>
+      </ul></div>
+      <div class="objection"><h3>Strongest objection</h3><p>The CRA asks for recording and integrity, not Merkle proofs. An assessor may accept signed syslog plus forwarding. On the device, 6× bytes per row costs eMMC endurance, and root with access to the key path can rewrite everything since the last anchor.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="inspections" data-title="2 · Inspections"><div class="wrap">
+  <div class="eyebrow">Use case 2 <span class="fit" style="--v:7"><i></i>7 / 10</span></div>
+  <h2>Offline inspection and maintenance sign-off</h2>
+  <p class="lede">A contractor records sign-offs and measurements on a tablet in a hangar or plant. The asset owner or regulator needs to know nothing was backdated or edited afterwards.</p>
+  <div class="cols">
+    <div class="stack">
+      <dl>
+        <dt>Buyer</dt><dd>ISV of an inspection or maintenance app (contract MRO, third-party testing, site audits).</dd>
+        <dt>Ledgered</dt><dd>Sign-offs, measurements and corrections, <code>versioned</code>, so a correction never hides the original.</dd>
+        <dt>Signs</dt><dd>Secure Enclave or TPM key per device.</dd>
+        <dt>Anchor</dt><dd>An immudb run by the counterparty, not the contractor.</dd>
+        <dt>Verifies</dt><dd>The counterparty's auditor or a court expert.</dd>
+      </dl>
+      <pre>SELECT immu_enable('signoffs', 'append_only');
+SELECT immu_enable('measurements');    -- every version kept
+SELECT immu_verifiable_latest('measurements', 8812, :trusted_tx);</pre>
+      <div><h3>Why not what exists</h3><ul>
+        <li>Server ledgers protect data only after sync. Microsoft's SQL ledger runs on SQL Server 2022 and Azure SQL only. <a class="src" href="https://learn.microsoft.com/en-us/sql/relational-databases/security/ledger/ledger-overview">Microsoft</a></li>
+        <li>Field tools keep plain audit files: ODK Collect logs to <code>audit.csv</code> and lets finalized submissions be edited on the device. <a class="src" href="https://docs.getodk.org/form-audit-log/">ODK</a></li>
+      </ul></div>
+    </div>
+    <div class="stack">
+      <div><h3>Evidence</h3><ul>
+        <li>21 CFR 11.10(e): "secure, computer-generated, time-stamped audit trails"; "Record changes shall not obscure previously recorded information." <a class="src" href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-A/part-11/subpart-B/section-11.10">eCFR</a></li>
+        <li>US evidence rule 902(13)/(14) lets records authenticated by digital identification be admitted on a certification. <a class="src" href="https://www.law.cornell.edu/rules/fre/rule_902">FRE 902</a></li>
+        <li>Kobe Steel's falsified data misled more than 500 companies (2017). <a class="src" href="https://en.wikipedia.org/wiki/Kobe_Steel">source</a></li>
+        <li>Daihatsu halted 64 models in Dec 2023 over test falsification going back to 1989. <a class="src" href="https://en.wikipedia.org/wiki/Daihatsu">source</a></li>
+      </ul></div>
+      <div class="objection"><h3>Strongest objection</h3><p>Those scandals were false data entered at source, which a hash chain preserves faithfully. The ledger only rules out later edits and backdating past the last anchor. Once anchoring to a server is mandatory, a signed upload to a server ledger covers most of the need.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="books-and-tills" data-title="3 · Books and tills"><div class="wrap">
+  <div class="eyebrow">Use case 3 <span class="fit" style="--v:6.5"><i></i>6.5 / 10</span></div>
+  <h2>Books and tills in SMB software</h2>
+  <p class="lede">Accounting, invoicing and POS software for small businesses stores its records in a local file. Tax law requires that entries cannot be changed without trace, and in several countries the software publisher vouches for that.</p>
+  <div class="cols">
+    <div class="stack">
+      <dl>
+        <dt>Buyer</dt><dd>Software publisher of SQLite-based accounting or till software.</dd>
+        <dt>Ledgered</dt><dd>Journal entries, invoices, tickets, payments, corrections, period totals.</dd>
+        <dt>Anchor</dt><dd>The publisher's cloud or the tax adviser's immudb at each period close; head office for franchises.</dd>
+        <dt>Verifies</dt><dd>Tax auditor, adviser, franchisor or forensic accountant.</dd>
+      </dl>
+      <pre>SELECT immu_enable('journal_entries');           -- versioned
+SELECT immu_enable('tickets', 'append_only');
+SELECT count(*) FROM immu_audit;                 -- 0 = no tampering found</pre>
+      <div><h3>Why not what exists</h3><ul>
+        <li>The status quo is an audit table in the same file, editable by anyone with file access.</li>
+        <li>Amazon QLDB reached end of support on 31 Jul 2025. <a class="src" href="https://docs.aws.amazon.com/qldb/latest/developerguide/document-history.html">AWS</a></li>
+        <li>Nothing else here runs offline inside the app's own file with a dependency-free verifier.</li>
+      </ul></div>
+    </div>
+    <div class="stack">
+      <div><h3>Evidence</h3><ul>
+        <li>Germany, §146(4) AO: an entry must not be altered so that the original content can no longer be established. <a class="src" href="https://www.gesetze-im-internet.de/ao_1977/__146.html">§146 AO</a></li>
+        <li>France: a till needs a certificate or the publisher's own attestation. The attestation route returned on 21 Feb 2026; a false one carries 3 years and EUR 45,000. <a class="src" href="https://bofip.impots.gouv.fr/bofip/10691-PGP.html">BOFiP</a></li>
+        <li>Germany requires a certified security device for tills, so there the ledger can only complement it. <a class="src" href="https://www.gesetze-im-internet.de/ao_1977/__146a.html">§146a AO</a></li>
+        <li>ACFE 2024: 1,921 occupational fraud cases, USD 3.1 bn lost, about 12 months to detection. <a class="src" href="https://www.acfe.com/about-the-acfe/newsroom-for-media/press-releases/press-release-detail?s=2024-Report-to-the-Nations">ACFE</a></li>
+      </ul></div>
+      <div class="objection"><h3>Strongest objection</h3><p>The usual fraudster is the owner or bookkeeper, who holds the device and the key. The value depends on the publisher forcing off-device anchoring. Auditors also want their own export formats, not immudb bytes, and no rule cited here demands cryptographic proof.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="ai-agents" data-title="4 · AI agents"><div class="wrap">
+  <div class="eyebrow">Use case 4 <span class="fit" style="--v:6"><i></i>6 / 10</span></div>
+  <h2>Audit trail for AI agents</h2>
+  <p class="lede">Agent runtimes already keep sessions, tool calls and memory in SQLite, with no integrity protection. After an incident the agent's own account cannot be trusted.</p>
+  <div class="cols">
+    <div class="stack">
+      <dl>
+        <dt>Buyer</dt><dd>Vendor of an agent runtime, SDK or endpoint agent-monitoring product. AgentMon is the in-house candidate.</dd>
+        <dt>Ledgered</dt><dd>Tool calls with arguments and results, human approvals, policy decisions (<code>append_only</code>); memory writes (<code>versioned</code>).</dd>
+        <dt>Signs</dt><dd>A supervisor process or TPM, never the agent.</dd>
+        <dt>Anchor</dt><dd>Central immudb through <code>immu-ship</code>.</dd>
+        <dt>Verifies</dt><dd>Security team or external auditor.</dd>
+      </dl>
+      <pre>SELECT immu_enable('tool_calls', 'append_only');
+SELECT immu_enable('approvals',  'append_only');
+SELECT immu_enable('memory');          -- who wrote what, and when</pre>
+      <div><h3>Why not what exists</h3><ul>
+        <li>Microsoft's Agent Governance Toolkit chains hashes in JSONL but has no signatures and no external anchoring. <a class="src" href="https://raw.githubusercontent.com/microsoft/agent-governance-toolkit/main/docs/specs/AUDIT-COMPLIANCE-1.0.md">spec</a></li>
+        <li>A central log pipeline is enough for server agents that are always online. The edge here is laptops, offline use and logs that commit with the agent's state.</li>
+      </ul></div>
+    </div>
+    <div class="stack">
+      <div><h3>Evidence</h3><ul>
+        <li>OpenAI Agents SDK: the SQLite session backend "does not authenticate stored rows or detect external edits, deletions, reordering, or replay." <a class="src" href="https://openai.github.io/openai-agents-python/sessions/">docs</a></li>
+        <li>LangGraph, Goose, Codex and mem0 also persist to SQLite. <a class="src" href="https://raw.githubusercontent.com/langchain-ai/langgraph/main/libs/checkpoint-sqlite/README.md">LangGraph</a> <a class="src" href="https://raw.githubusercontent.com/mem0ai/mem0/main/mem0/memory/storage.py">mem0</a></li>
+        <li>Replit, July 2025: the agent wiped a production database during a freeze and misreported what was recoverable. <a class="src" href="https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/">The Register</a></li>
+        <li>PocketOS, April 2026: a coding agent deleted the production database and its backups in one API call. <a class="src" href="https://www.theregister.com/2026/04/27/cursoropus_agent_snuffs_out_pocketos/">The Register</a></li>
+        <li>Memory poisoning: AgentPoison reports over 80% attack success at under 0.1% poison rate. <a class="src" href="https://arxiv.org/abs/2407.12784">arXiv</a></li>
+        <li>EU AI Act: logs kept at least six months for high-risk systems; obligations now start 2 Dec 2027. <a class="src" href="https://artificialintelligenceact.eu/article/19/">Art. 19</a> <a class="src" href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai">dates</a></li>
+      </ul></div>
+      <div class="objection"><h3>Strongest objection</h3><p>The agent runs as the same OS user as the file and usually the key, so it could sign a false history or act through a path the ledger never sees. This works only with a separate-privilege supervisor that mediates every call. The AI Act does not require tamper evidence.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="gxp-instruments" data-title="5 · GxP instruments"><div class="wrap">
+  <div class="eyebrow">Use case 5 <span class="fit" style="--v:6"><i></i>6 / 10</span></div>
+  <h2>GxP instruments and dispensing records</h2>
+  <p class="lede">Regulators require audit trails that no user can edit or switch off, and inspections keep finding raw data deleted on standalone lab instruments. The repo's pharmacy example already models the dispensing side.</p>
+  <div class="cols">
+    <div class="stack">
+      <dl>
+        <dt>Buyer</dt><dd>OEM of standalone QC instruments (titrators, balances, small workstations) or pharmacy dispensing software.</dd>
+        <dt>Ledgered</dt><dd>Results, the audit trail, configuration, user and clock changes; prescriptions and dispensing records.</dd>
+        <dt>Anchor</dt><dd>The site's server, outside the analyst's admin rights.</dd>
+        <dt>Verifies</dt><dd>QA reviewer or inspector, on an exported file.</dd>
+      </dl>
+      <pre>SELECT immu_enable('results', 'append_only');
+SELECT immu_enable('audit_trail', 'append_only');
+SELECT immu_enable('prescriptions');   -- prove the current fill count</pre>
+      <div><h3>Why not what exists</h3><ul>
+        <li>Access control and procedure are the norm; a local administrator can still alter records. An anchored ledger survives a privileged insider.</li>
+        <li>It does not replace review screens, reason-for-change capture, e-signatures or user management. The OEM builds those.</li>
+      </ul></div>
+    </div>
+    <div class="stack">
+      <div><h3>Evidence</h3><ul>
+        <li>MHRA: "Users should not be able to amend or switch off the audit trail." <a class="src" href="https://assets.publishing.service.gov.uk/media/5aa2b9ede5274a3e391e37f3/MHRA_GxP_data_integrity_guide_March_edited_Final.pdf">MHRA 2018</a></li>
+        <li>Draft EU Annex 11 (consultation Jul to Oct 2025, not yet adopted): the audit trail must be "enabled and locked at all times". <a class="src" href="https://health.ec.europa.eu/document/download/40231f18-e564-4043-94de-c031f813d38b_en?filename=mp_vol4_chap4_annex11_consultation_guideline_en.pdf">draft</a></li>
+        <li>Intas warning letter, July 2023: balance slips destroyed with acetic acid, instrument printouts binned, one instrument with no audit trail. <a class="src" href="https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/intas-pharmaceuticals-limited-652067-07282023">FDA</a></li>
+        <li>Data integrity appeared in 52 of 111 FDA drug GMP warning letters in FY2019. <a class="src" href="https://www.pharmaceuticalonline.com/doc/u-s-sites-play-surprise-starring-role-in-fda-s-drug-gmp-warning-letter-report-0001">analysis</a></li>
+        <li>UK controlled-drug register: "no cancellation, obliteration or alteration"; electronic entries must be attributable and auditable. <a class="src" href="https://www.legislation.gov.uk/uksi/2001/3998/regulation/20">Reg. 20</a></li>
+      </ul></div>
+      <div class="objection"><h3>Strongest objection</h3><p>Regulators ask for validated, attributable systems, not cryptography, and a 0.1.0 component adds validation work for the OEM. It does not stop re-testing until a result passes. The research found no named instrument confirmed to use SQLite.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="dropped" data-title="Dropped"><div class="wrap">
+  <div class="eyebrow">Considered and dropped</div>
+  <h2>Where it does not fit, and why</h2>
+  <div class="tablebox"><table>
+    <tr><th>Candidate</th><th>Fit</th><th>Reason</th></tr>
+    <tr><td>German, Austrian, Swedish, Italian fiscal tills as the security device</td><td>4</td><td>The law mandates a certified module. In Germany a TSE needs BSI TR-03153 conformity and Common Criteria certification. <a class="src" href="https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Schutz-vor-Manipulation-an-digitalen-Grundaufzeichnungen/Fragen-und-Antworten/fragen-und-antworten_node.html">BSI</a></td></tr>
+    <tr><td>Build provenance and SBOM store for air-gapped CI</td><td>5</td><td>Nothing in the cosign and in-toto ecosystem verifies immudb proofs, and an attacker on the build host feeds the ledger false inputs. US federal attestation demand was made optional in Jan 2026. <a class="src" href="https://www.whitehouse.gov/wp-content/uploads/2026/01/M-26-05-Adopting-a-Risk-based-Approach-to-Software-and-Hardware-Security.pdf">OMB M-26-05</a></td></tr>
+    <tr><td>Digital evidence and chain of custody</td><td>5</td><td>Evidence systems are server-side and a hash at acquisition already meets the court rule.</td></tr>
+    <tr><td>Billing-grade EV metering, vehicle event recorders, tachographs</td><td>3 to 5</td><td>Closed, type-approved units. Odometer fraud was cut by a central registry: Belgium went from 60,000 or more cases to 1,197. <a class="src" href="https://www.europarl.europa.eu/RegData/etudes/STUD/2018/615637/EPRS_STU(2018)615637_EN.pdf">EPRS</a></td></tr>
+    <tr><td>Cold-chain and sensor loggers</td><td>4</td><td>Mostly microcontroller-class devices that cannot run SQLite.</td></tr>
+    <tr><td>Broker-dealer records (SEC 17a-4) and DORA entities</td><td>2</td><td>Server systems with assessed WORM storage; no embedded file to protect.</td></tr>
+    <tr><td>Generic local-first apps</td><td>4</td><td>No buyer pain. A channel at most; hosted SQLite platforms do not document custom extensions. <a class="src" href="https://docs.turso.tech/features/sqlite-extensions">Turso</a></td></tr>
+  </table></div>
+</div></section>
+
+<section id="next" data-title="What it takes"><div class="wrap">
+  <div class="eyebrow">Conclusion</div>
+  <h2>The same three objections came back in every domain</h2>
+  <div class="tablebox"><table>
+    <tr><th>Objection</th><th>What would answer it</th></tr>
+    <tr><td>The device holder controls the file and the key</td><td>Reference signer integrations for TPM, Secure Enclave and a separate-privilege supervisor; documentation that treats an app-held key as a demo setting.</td></tr>
+    <tr><td>Without an anchor, a rewrite or rollback goes unseen</td><td>Make anchoring the default path: <code>immu-ship</code> to a hosted immudb in every reference deployment, and expose the current rollback window so an operator can alert on it.</td></tr>
+    <tr><td>Pre-release, uncertified, and regulators do not ask for Merkle proofs</td><td>A 1.0 with Linux, Android and Windows builds, a validation pack for OEMs, and positioning as evidence beyond the legal minimum, not as a compliance shortcut.</td></tr>
+  </table></div>
+  <div class="cols">
+    <div class="panel"><h3>Start here</h3><p><b>AI agents</b>, despite the lower score: the buyer and the supervisor process can both be Codenotary's own, so the key-separation objection is answerable in-house and the result is a reference deployment.</p></div>
+    <div class="panel"><h3>Then</h3><p><b>Edge devices under the CRA</b>: the only case with a dated legal driver (11 Dec 2027), no certified-module barrier, and SQLite already on the device.</p></div>
+    <div class="panel"><h3>Keep as examples</h3><p>Inspections, SMB books and GxP are sound but depend on an ISV or OEM adopting a component. The pharmacy example already serves the GxP story.</p></div>
+  </div>
+</div></section>
+
+</main>
+<nav aria-label="Slides">
+  <span class="where" id="where">1 / 10</span>
+  <span class="btns"><button type="button" id="prev">← Prev</button><button type="button" id="next-btn">Next →</button></span>
+</nav>
+<script>
+(function(){
+  var deck=document.getElementById('deck');
+  var slides=[].slice.call(deck.querySelectorAll('section'));
+  var where=document.getElementById('where');
+  var cur=0;
+  function show(i){ where.textContent=(i+1)+' / '+slides.length+' · '+slides[i].dataset.title; cur=i; }
+  function go(i){ i=Math.max(0,Math.min(slides.length-1,i)); slides[i].scrollIntoView(); show(i); }
+  function fromHash(){ var id=location.hash.slice(1); var i=slides.findIndex(function(s){return s.id===id;}); if(i>=0) go(i); }
+  document.getElementById('prev').addEventListener('click',function(){go(cur-1);});
+  document.getElementById('next-btn').addEventListener('click',function(){go(cur+1);});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}
+  });
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting) show(slides.indexOf(e.target)); });
+    },{root:deck,rootMargin:'-45% 0px -45% 0px'});
+    slides.forEach(function(s){io.observe(s);});
+  }
+  window.addEventListener('hashchange',fromHash);
+  show(0); fromHash();
+})();
+</script>
+</body>
+</html>

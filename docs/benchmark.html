@@ -1,0 +1,400 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>immu-sqlite Benchmarks</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10); --good: #006300;
+  --s-sqlite: #eb6834; --s-immu: #2a78d6; --s-emb: #1baf7a; --s-srv: #eda100;
+  --s-immu-2: #86b6ef; --s-immu-3: #b7d3f6;
+}
+@media (max-width: 520px) { .step { gap: 10px; padding: 14px; } .stepno { width: 24px; height: 24px; font-size: 13px; } }
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --good: #0ca30c;
+    --s-sqlite: #d95926; --s-immu: #3987e5; --s-emb: #199e70; --s-srv: #c98500;
+    --s-immu-2: #256abf; --s-immu-3: #184f95;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --good: #0ca30c;
+  --s-sqlite: #d95926; --s-immu: #3987e5; --s-emb: #199e70; --s-srv: #c98500;
+  --s-immu-2: #256abf; --s-immu-3: #184f95;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 40px 16px 64px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 20px; margin: 48px 0 4px; }
+h3 { font-size: 15px; margin: 0 0 2px; }
+p { margin: 6px 0; color: var(--ink-2); max-width: 72ch; }
+.sub { color: var(--ink-2); margin: 0 0 24px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 18px 20px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
+.tile .label { color: var(--ink-2); font-size: 13px; }
+.tile .num { font-size: 32px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.tile .num small { font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.tile .note { color: var(--muted); font-size: 13px; }
+.tile .up { color: var(--good); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 4px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; margin-top: 12px; }
+.hint { color: var(--muted); font-size: 12px; margin-top: 2px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink-2); }
+svg .val { fill: var(--ink); font-variant-numeric: tabular-nums; }
+svg .bar { transition: opacity .12s; }
+svg .hit { fill: transparent; cursor: default; }
+svg g.row:hover .bar { opacity: .82; }
+#tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.12); opacity: 0; transition: opacity .1s; max-width: 280px; }
+#tip b { display: block; margin-bottom: 2px; }
+#tip .m { color: var(--ink-2); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; }
+th { color: var(--ink-2); font-weight: 600; }
+.tablewrap { overflow-x: auto; }
+ul.notes { color: var(--ink-2); padding-left: 20px; max-width: 80ch; }
+ul.notes li { margin: 4px 0; }
+code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+details summary { cursor: pointer; color: var(--ink-2); margin-top: 14px; }
+.none { color: var(--muted); font-style: italic; }
+.steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
+.step { min-width: 0; display: flex; gap: 16px; align-items: flex-start; }
+.stepno { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--s-immu); color: #fff;
+  font-weight: 650; display: grid; place-items: center; font-size: 14px; }
+.stepbody { min-width: 0; flex: 1; }
+pre { background: var(--page); border: 1px solid var(--ring); border-radius: 8px; padding: 10px 12px; margin: 8px 0;
+  overflow-x: auto; font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
+pre code { font: inherit; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+.tabs button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--ring); background: transparent; color: var(--ink-2); }
+.tabs button[aria-selected="true"] { background: var(--s-immu); border-color: var(--s-immu); color: #fff; }
+td.l { text-align: left; white-space: normal; }
+.jump { display: inline-block; margin-top: 14px; color: var(--s-immu); font-weight: 600; text-decoration: none; }
+.jump:hover { text-decoration: underline; }
+.diagram { margin: 14px 0 0; }
+.diagram img { display: block; width: 100%; height: auto; border: 1px solid var(--ring); border-radius: 12px; }
+.diagram figcaption { margin-top: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>immu-sqlite benchmarks</h1>
+  <p class="sub">Plain SQLite, immu-sqlite and immudb on the same machine, workload and durability. Apple M4 Max, macOS arm64, SQLite 3.54.1, immudb at the pinned commit. WAL mode, <code>synchronous = FULL</code> with full flushes. Medians of 3 repetitions, 15–16 Nov 2026. Source: <code>docs/bench-results.md</code>.</p>
+
+  <div class="tiles">
+    <div class="card tile"><div class="label">Durable single-row insert</div><div class="num">4.37 <small>ms</small></div><div class="note"><span class="up">0.94×</span> SQLite's throughput · <span class="up">4.2×</span> immudb's</div></div>
+    <div class="card tile"><div class="label">Point read by key</div><div class="num">1.26 <small>M/s</small></div><div class="note">Same as SQLite · <span class="up">10.7×</span> immudb embedded</div></div>
+    <div class="card tile"><div class="label">Prove a row (signed)</div><div class="num">37 <small>µs</small></div><div class="note">immudb embedded 50 µs · server 151 µs</div></div>
+    <div class="card tile"><div class="label">Verify a row</div><div class="num">42 <small>µs</small></div><div class="note">immudb 47 µs · 16 µs with the signature memo</div></div>
+  </div>
+
+  <a class="jump" href="#how">How it works ↓</a> &nbsp; <a class="jump" href="#install">Install and integrate in five steps ↓</a>
+
+  <div class="legend" aria-label="Legend">
+    <span><i style="background:var(--s-sqlite)"></i>Plain SQLite</span>
+    <span><i style="background:var(--s-immu)"></i>immu-sqlite</span>
+    <span><i style="background:var(--s-emb)"></i>immudb embedded</span>
+    <span><i style="background:var(--s-srv)"></i>immudb server</span>
+  </div>
+
+  <h2>Database workloads</h2>
+  <p>Throughput, higher is better. Each panel has its own scale. Table <code>orders(id INTEGER PRIMARY KEY, customer TEXT, total REAL)</code>, one client.</p>
+  <div class="grid2" id="db"></div>
+  <p class="hint">Durable commits are bound by the disk flush (about 4 ms here). With plain <code>fsync</code> the CPU cost shows: about 64 µs per ledgered single-row commit and 6 µs per row in a 100-row transaction. immudb waits about 5 ms for group commit before it syncs.</p>
+
+  <h2>Proofs and verification</h2>
+  <p>Latency at p50 in microseconds, lower is better. These are the operations that make the data tamper-evident.</p>
+  <div class="grid2" id="proofs"></div>
+  <ul class="notes">
+    <li><b>Prove a row:</b> immudb signs the state again on every proof, which costs about 14 µs. immu-sqlite reuses one signature per state. Building the proof alone takes about the same time in both (≈ 36 vs 37 µs; the immudb figure is an estimate).</li>
+    <li><b>Verify a row:</b> both check a P-256 signature on every call. immu-sqlite also rebuilds the transaction's entry hash from all of its entries, which immudb's client skips. The two lighter bars use the optional cache: the pinned key's precomputed table, and the table plus a memo of signatures already checked.</li>
+  </ul>
+
+  <h2>Proofs immudb does not have</h2>
+  <p>immudb proves that an entry was written, not that it is still the latest value, nor that a key was never written. With the opt-in index, immu-sqlite proves both.</p>
+  <div class="grid2" id="latest"></div>
+
+  <h2>Before and after the prove/verify speed-up</h2>
+  <p>immu-sqlite only, p50 µs. Our own P-256 verifier replaced micro-ecc, and each proof is now read in one transaction and computed once. The proofs are byte-identical to before.</p>
+  <div class="card" style="margin-top:12px"><div id="speedup"></div></div>
+
+  <h2>Replication to an immudb replica</h2>
+  <p>Catch-up of 2,000 committed transactions, in transactions per second, higher is better. Each replicated transaction costs one durable commit on the replica.</p>
+  <div class="card" style="margin-top:12px"><div id="repl"></div></div>
+
+  <h2 id="how">How it works</h2>
+  <p>Why ledgered writes cost about the same as plain ones: the ledger rows are written by generated triggers into the same file, in the same transaction, so one commit and one disk flush cover both. Reads of ledgered tables never touch the ledger.</p>
+  <figure class="diagram">
+    <!-- embedded copy of docs/how-it-works.svg (keeps this page one file); after changing the SVG, re-embed: base64 of the file as the src -->
+    <a href="how-it-works.svg" title="Open the diagram full size"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDkyMCIgd2lkdGg9IjEyMDAiIGhlaWdodD0iOTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idCBkIj4KPCEtLSBTUERYLUxpY2Vuc2UtSWRlbnRpZmllcjogQXBhY2hlLTIuMCAtLT4KPHRpdGxlIGlkPSJ0Ij5Ib3cgaW1tdS1zcWxpdGUgd29ya3MgaW5zaWRlIFNRTGl0ZTwvdGl0bGU+CjxkZXNjIGlkPSJkIj5UaGUgYXBwbGljYXRpb24gc2VuZHMgb3JkaW5hcnkgU1FMIHRvIGFuIHVuY2hhbmdlZCBTUUxpdGUgZW5naW5lLiBHZW5lcmF0ZWQgdHJpZ2dlcnMgb24gbGVkZ2VyZWQgdGFibGVzIGNhbGwgaW1tdV9yZWNvcmQsIHdoaWNoIGVuY29kZXMgdGhlIHJvdyBhcyBhbiBpbW11ZGIgU1FMIGVudHJ5IGFuZCBzdG9yZXMgaXQgaW4gc2hhZG93IHRhYmxlcyBpbiB0aGUgc2FtZSBmaWxlIGFuZCB0aGUgc2FtZSB0cmFuc2FjdGlvbiwgc28gb25lIENPTU1JVCB3cml0ZXMgZGF0YSBhbmQgbGVkZ2VyIHRvZ2V0aGVyLiBQdWJsaWNhdGlvbiBmdW5jdGlvbnMgaGFuZCBvdXQgc2lnbmVkIHN0YXRlcyBhbmQgcHJvb2ZzIGluIGltbXVkYiBmb3JtYXRzIHRvIHZlcmlmaWVycyBhbmQgdG8gaW1tdS1zaGlwLCB3aGljaCBmZWVkcyBhbiBpbW11ZGIgcmVwbGljYS48L2Rlc2M+CjxzdHlsZT4KICAuYmcgeyBmaWxsOiAjZmNmY2ZiOyB9CiAgLnQgeyBmb250OiA2MDAgMjRweCBzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sICJTZWdvZSBVSSIsIHNhbnMtc2VyaWY7IGZpbGw6ICMwYjBiMGI7IH0KICAuc3QgeyBmb250OiAxNXB4IHN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgIlNlZ29lIFVJIiwgc2Fucy1zZXJpZjsgZmlsbDogIzUyNTE0ZTsgfQogIC5oIHsgZm9udDogNjAwIDE1cHggc3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCAiU2Vnb2UgVUkiLCBzYW5zLXNlcmlmOyBmaWxsOiAjMGIwYjBiOyB9CiAgLmIgeyBmb250OiAxM3B4IHN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgIlNlZ29lIFVJIiwgc2Fucy1zZXJpZjsgZmlsbDogIzUyNTE0ZTsgfQogIC5zIHsgZm9udDogMTJweCBzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sICJTZWdvZSBVSSIsIHNhbnMtc2VyaWY7IGZpbGw6ICM2YjZhNjU7IH0KICAubSB7IGZvbnQ6IDEycHggdWktbW9ub3NwYWNlLCAiU0YgTW9ubyIsIE1lbmxvLCBDb25zb2xhcywgbW9ub3NwYWNlOyBmaWxsOiAjMGIwYjBiOyB9CiAgLm1zIHsgZm9udDogMTFweCB1aS1tb25vc3BhY2UsICJTRiBNb25vIiwgTWVubG8sIENvbnNvbGFzLCBtb25vc3BhY2U7IGZpbGw6ICM1MjUxNGU7IH0KICAubGJsIHsgZm9udDogNjAwIDEycHggc3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCAiU2Vnb2UgVUkiLCBzYW5zLXNlcmlmOyB9CiAgLmJveCB7IGZpbGw6ICNmZmZmZmY7IHN0cm9rZTogI2Q2ZDVjZTsgc3Ryb2tlLXdpZHRoOiAxLjI7IH0KICAuc29mdCB7IGZpbGw6ICNmM2YzZWY7IHN0cm9rZTogI2Q2ZDVjZTsgc3Ryb2tlLXdpZHRoOiAxLjI7IH0KICAuY2hpcCB7IGZpbGw6ICNmM2YzZWY7IHN0cm9rZTogbm9uZTsgfQogIC5jb2RlYmcgeyBmaWxsOiAjZjFmMWVkOyB9CiAgLnNxbGl0ZSB7IGZpbGw6ICNmZGVlZTc7IHN0cm9rZTogI2ViNjgzNDsgc3Ryb2tlLXdpZHRoOiAxLjY7IH0KICAuaW1tdSB7IGZpbGw6ICNlOWYxZmM7IHN0cm9rZTogIzJhNzhkNjsgc3Ryb2tlLXdpZHRoOiAxLjY7IH0KICAuaW1tdTIgeyBmaWxsOiAjZmZmZmZmOyBzdHJva2U6ICMyYTc4ZDY7IHN0cm9rZS13aWR0aDogMS4yOyB9CiAgLmltbXVkYiB7IGZpbGw6ICNmZGY0ZTE7IHN0cm9rZTogI2M5ODUwMDsgc3Ryb2tlLXdpZHRoOiAxLjY7IH0KICAudmVyIHsgZmlsbDogI2U4ZjdlZjsgc3Ryb2tlOiAjMTM4YTRiOyBzdHJva2Utd2lkdGg6IDEuNjsgfQogIC5maWxlIHsgZmlsbDogbm9uZTsgc3Ryb2tlOiAjODk4NzgxOyBzdHJva2Utd2lkdGg6IDEuNDsgc3Ryb2tlLWRhc2hhcnJheTogNiA1OyB9CiAgLmNvbW1pdCB7IGZpbGw6ICMwYjBiMGI7IH0KICAuY29tbWl0dCB7IGZvbnQ6IDYwMCAxM3B4IHN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgIlNlZ29lIFVJIiwgc2Fucy1zZXJpZjsgZmlsbDogI2ZmZmZmZjsgfQogIC5jb21taXRzIHsgZm9udDogMTJweCBzeXN0ZW0tdWksIC1hcHBsZS1zeXN0ZW0sICJTZWdvZSBVSSIsIHNhbnMtc2VyaWY7IGZpbGw6ICNkNmQ1Y2U7IH0KICAuYSB7IGZpbGw6IG5vbmU7IHN0cm9rZS13aWR0aDogMjsgfQogIC5hLW8geyBzdHJva2U6ICNlYjY4MzQ7IH0gLmEtYiB7IHN0cm9rZTogIzJhNzhkNjsgfSAuYS15IHsgc3Ryb2tlOiAjYzk4NTAwOyB9IC5hLWcgeyBzdHJva2U6ICMxMzhhNGI7IH0gLmEtayB7IHN0cm9rZTogIzUyNTE0ZTsgfQogIC5udW0geyBmb250OiA3MDAgMTJweCBzeXN0ZW0tdWksIHNhbnMtc2VyaWY7IGZpbGw6ICNmZmZmZmY7IHRleHQtYW5jaG9yOiBtaWRkbGU7IH0KICAubi1vIHsgZmlsbDogI2ViNjgzNDsgfSAubi1iIHsgZmlsbDogIzJhNzhkNjsgfSAubi1rIHsgZmlsbDogIzBiMGIwYjsgfQogIC5jLW8geyBmaWxsOiAjYzQ1MDFmOyB9IC5jLWIgeyBmaWxsOiAjMWY2MmIzOyB9IC5jLXkgeyBmaWxsOiAjOWE2NjAwOyB9IC5jLWcgeyBmaWxsOiAjMGY2ZTNiOyB9CiAgQG1lZGlhIChwcmVmZXJzLWNvbG9yLXNjaGVtZTogZGFyaykgewogICAgLmJnIHsgZmlsbDogIzEzMTMxMjsgfQogICAgLnQsIC5oLCAubSB7IGZpbGw6ICNmMGVmZWM7IH0KICAgIC5zdCwgLmIsIC5tcyB7IGZpbGw6ICNjM2MyYjc7IH0KICAgIC5zIHsgZmlsbDogI2EzYTI5YTsgfQogICAgLmJveCB7IGZpbGw6ICMxYzFjMWI7IHN0cm9rZTogIzNhM2EzNzsgfQogICAgLnNvZnQsIC5jaGlwIHsgZmlsbDogIzIzMjMyMjsgc3Ryb2tlOiAjM2EzYTM3OyB9CiAgICAuY29kZWJnIHsgZmlsbDogIzI2MjYyNDsgfQogICAgLnNxbGl0ZSB7IGZpbGw6ICMyYjFhMTI7IHN0cm9rZTogI2Q5NTkyNjsgfQogICAgLmltbXUgeyBmaWxsOiAjMTIyMTM2OyBzdHJva2U6ICMzOTg3ZTU7IH0KICAgIC5pbW11MiB7IGZpbGw6ICMxYzFjMWI7IHN0cm9rZTogIzM5ODdlNTsgfQogICAgLmltbXVkYiB7IGZpbGw6ICMyYTIxMTA7IHN0cm9rZTogI2M5ODUwMDsgfQogICAgLnZlciB7IGZpbGw6ICMxMDI2MWE7IHN0cm9rZTogIzJmYWU2YTsgfQogICAgLmZpbGUgeyBzdHJva2U6ICM2YjZhNjU7IH0KICAgIC5jb21taXQgeyBmaWxsOiAjZjBlZmVjOyB9IC5jb21taXR0IHsgZmlsbDogIzBiMGIwYjsgfSAuY29tbWl0cyB7IGZpbGw6ICM1MjUxNGU7IH0KICAgIC5hLW8geyBzdHJva2U6ICNlNzc0M2Y7IH0gLmEtYiB7IHN0cm9rZTogIzVhOWJlYTsgfSAuYS15IHsgc3Ryb2tlOiAjZTBhMjFhOyB9IC5hLWcgeyBzdHJva2U6ICMyZmFlNmE7IH0gLmEtayB7IHN0cm9rZTogI2EzYTI5YTsgfQogICAgLm4tbyB7IGZpbGw6ICNkOTU5MjY7IH0gLm4tYiB7IGZpbGw6ICMzOTg3ZTU7IH0gLm4tayB7IGZpbGw6ICNmMGVmZWM7IH0KICAgIC5uLWsgKyAubnVtIHsgZmlsbDogIzBiMGIwYjsgfQogICAgLmMtbyB7IGZpbGw6ICNmMDkxNWY7IH0gLmMtYiB7IGZpbGw6ICM3ZmIyZjA7IH0gLmMteSB7IGZpbGw6ICNmMmI2MzI7IH0gLmMtZyB7IGZpbGw6ICM1Y2M5OGY7IH0KICB9Cjwvc3R5bGU+CjxkZWZzPgogIDxtYXJrZXIgaWQ9ImhvIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj48cGF0aCBkPSJNMCAwTDEwIDVMMCAxMHoiIGZpbGw9IiNlYjY4MzQiLz48L21hcmtlcj4KICA8bWFya2VyIGlkPSJoYiIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+PHBhdGggZD0iTTAgMEwxMCA1TDAgMTB6IiBmaWxsPSIjMmE3OGQ2Ii8+PC9tYXJrZXI+CiAgPG1hcmtlciBpZD0iaHkiIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOSIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPjxwYXRoIGQ9Ik0wIDBMMTAgNUwwIDEweiIgZmlsbD0iI2M5ODUwMCIvPjwvbWFya2VyPgogIDxtYXJrZXIgaWQ9ImhnIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj48cGF0aCBkPSJNMCAwTDEwIDVMMCAxMHoiIGZpbGw9IiMxMzhhNGIiLz48L21hcmtlcj4KPC9kZWZzPgoKPHJlY3QgY2xhc3M9ImJnIiB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI5MjAiLz4KPHRleHQgY2xhc3M9InQiIHg9IjMwIiB5PSI0NCI+SG93IGltbXUtc3FsaXRlIHdvcmtzIGluc2lkZSBTUUxpdGU8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzdCIgeD0iMzAiIHk9IjcwIj5BIGxvYWRhYmxlIGV4dGVuc2lvbiBwbHVzIGdlbmVyYXRlZCB0cmlnZ2VyczogeW91ciBTUUwgYW5kIHlvdXIgc2NoZW1hIHN0YXkgYXMgdGhleSBhcmU7IHRoZSBsZWRnZXIgbGl2ZXMgaW4gdGhlIHNhbWUgZmlsZSBhbmQgY29tbWl0cyB3aXRoIHlvdXIgZGF0YS48L3RleHQ+Cgo8IS0tID09PT09PT09PT09PSB0aGUgYXBwbGljYXRpb24gPT09PT09PT09PT09IC0tPgo8cmVjdCBjbGFzcz0iYm94IiB4PSIzMCIgeT0iMTAwIiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjI1MCIgcng9IjEyIi8+Cjx0ZXh0IGNsYXNzPSJoIiB4PSI0OCIgeT0iMTI4Ij5Zb3VyIGFwcGxpY2F0aW9uPC90ZXh0Pgo8dGV4dCBjbGFzcz0icyIgeD0iNDgiIHk9IjE0OCI+QyDCtyBQeXRob24gwrcgTm9kZSDCtyBCdW4gwrcgUnVzdCDCtyBDTEk8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSI0OCIgeT0iMTc4Ij5vbmNlIHBlciBjb25uZWN0aW9uPC90ZXh0Pgo8cmVjdCBjbGFzcz0iY29kZWJnIiB4PSI0NCIgeT0iMTg2IiB3aWR0aD0iMjAyIiBoZWlnaHQ9IjI0IiByeD0iNSIvPgo8dGV4dCBjbGFzcz0ibSIgeD0iNTIiIHk9IjIwMyI+bG9hZF9leHRlbnNpb24oImltbXUiKTwvdGV4dD4KPHRleHQgY2xhc3M9InMiIHg9IjQ4IiB5PSIyMzIiPm9uY2UgcGVyIGZpbGUgLyB0YWJsZSAoaWRlbXBvdGVudCk8L3RleHQ+CjxyZWN0IGNsYXNzPSJjb2RlYmciIHg9IjQ0IiB5PSIyNDAiIHdpZHRoPSIyMDIiIGhlaWdodD0iNDIiIHJ4PSI1Ii8+Cjx0ZXh0IGNsYXNzPSJtIiB4PSI1MiIgeT0iMjU3Ij5pbW11X2luaXQoJ2FwcGRiJyk8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJtIiB4PSI1MiIgeT0iMjc0Ij5pbW11X2VuYWJsZSgnb3JkZXJzJyk8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSI0OCIgeT0iMzA0Ij50aGVuIG9yZGluYXJ5IFNRTDwvdGV4dD4KPHJlY3QgY2xhc3M9ImNvZGViZyIgeD0iNDQiIHk9IjMxMiIgd2lkdGg9IjIwMiIgaGVpZ2h0PSIyNCIgcng9IjUiLz4KPHRleHQgY2xhc3M9Im0iIHg9IjUyIiB5PSIzMjkiPkJFR0lOOyBJTlNFUlQg4oCmOyBDT01NSVQ7PC90ZXh0PgoKPCEtLSA9PT09PT09PT09PT0gdGhlIGNvbm5lY3Rpb24gPT09PT09PT09PT09IC0tPgo8cmVjdCBjbGFzcz0iYm94IiB4PSIyOTAiIHk9IjEwMCIgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIyNTAiIHJ4PSIxMiIvPgo8dGV4dCBjbGFzcz0iaCIgeD0iMzA4IiB5PSIxMjgiPk9uZSBwcm9jZXNzOiB5b3VyIFNRTGl0ZSBjb25uZWN0aW9uPC90ZXh0PgoKPHJlY3QgY2xhc3M9InNxbGl0ZSIgeD0iMzA4IiB5PSIxNDIiIHdpZHRoPSIxOTYiIGhlaWdodD0iMTkyIiByeD0iMTAiLz4KPHRleHQgY2xhc3M9ImgiIHg9IjMyNCIgeT0iMTY4Ij5TUUxpdGUgZW5naW5lPC90ZXh0Pgo8dGV4dCBjbGFzcz0ibGJsIGMtbyIgeD0iMzI0IiB5PSIxODgiPnVuY2hhbmdlZCwgMy4zNyBvciBsYXRlcjwvdGV4dD4KPHRleHQgY2xhc3M9ImIiIHg9IjMyNCIgeT0iMjE0Ij5wYXJzZXIgwrcgVk0gwrcgQi10cmVlPC90ZXh0Pgo8dGV4dCBjbGFzcz0iYiIgeD0iMzI0IiB5PSIyMzQiPnBhZ2VyIMK3IGpvdXJuYWwgLyBXQUw8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJiIiB4PSIzMjQiIHk9IjI2MCI+cnVucyB5b3VyIHN0YXRlbWVudHM8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJiIiB4PSIzMjQiIHk9IjI4MCI+YW5kIHRoZSBnZW5lcmF0ZWQgdHJpZ2dlcnM7PC90ZXh0Pgo8dGV4dCBjbGFzcz0iYiIgeD0iMzI0IiB5PSIzMDAiPml0cyB0cmFuc2FjdGlvbiBpcyB0aGU8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJiIiB4PSIzMjQiIHk9IjMyMCI+bGVkZ2VyJ3MgdHJhbnNhY3Rpb248L3RleHQ+Cgo8cmVjdCBjbGFzcz0iaW1tdSIgeD0iNTIwIiB5PSIxNDIiIHdpZHRoPSIyMzQiIGhlaWdodD0iMTkyIiByeD0iMTAiLz4KPHRleHQgY2xhc3M9ImgiIHg9IjUzNiIgeT0iMTY4Ij5pbW11LXNxbGl0ZSBleHRlbnNpb248L3RleHQ+Cjx0ZXh0IGNsYXNzPSJsYmwgYy1iIiB4PSI1MzYiIHk9IjE4OCI+b25lIEMgZmlsZSwgbm8gZGVwZW5kZW5jaWVzPC90ZXh0Pgo8cmVjdCBjbGFzcz0iaW1tdTIiIHg9IjUzNCIgeT0iMTk4IiB3aWR0aD0iMjA2IiBoZWlnaHQ9IjM4IiByeD0iNiIvPgo8dGV4dCBjbGFzcz0ibGJsIGMtYiIgeD0iNTQ0IiB5PSIyMTQiPnB1Ymxpc2g8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJtcyIgeD0iNTk4IiB5PSIyMTQiPmltbXVfc3RhdGUoKTwvdGV4dD4KPHRleHQgY2xhc3M9InMiIHg9IjU0NCIgeT0iMjI5Ij5zdGF0ZXMgYW5kIHByb29mcywgY29tbWl0dGVkIG9ubHk8L3RleHQ+CjxyZWN0IGNsYXNzPSJpbW11MiIgeD0iNTM0IiB5PSIyNDIiIHdpZHRoPSIyMDYiIGhlaWdodD0iMzgiIHJ4PSI2Ii8+Cjx0ZXh0IGNsYXNzPSJsYmwgYy1iIiB4PSI1NDQiIHk9IjI1OCI+Y2hlY2s8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJtcyIgeD0iNTg2IiB5PSIyNTgiPmltbXVfdmVyaWZ5XyooKTwvdGV4dD4KPHRleHQgY2xhc3M9InMiIHg9IjU0NCIgeT0iMjczIj52ZXJpZnkgcHJvb2ZzOyBpbW11X2F1ZGl0IHRoZSBmaWxlPC90ZXh0Pgo8cmVjdCBjbGFzcz0iaW1tdTIiIHg9IjUzNCIgeT0iMjg2IiB3aWR0aD0iMjA2IiBoZWlnaHQ9IjM4IiByeD0iNiIvPgo8dGV4dCBjbGFzcz0ibGJsIGMtYiIgeD0iNTQ0IiB5PSIzMDIiPndyaXRlPC90ZXh0Pgo8dGV4dCBjbGFzcz0ibXMiIHg9IjU4NCIgeT0iMzAyIj5pbW11X3JlY29yZCgpPC90ZXh0Pgo8dGV4dCBjbGFzcz0icyIgeD0iNTQ0IiB5PSIzMTciPmVuY29kZSByb3cgYXMgaW1tdWRiIGVudHJ5PC90ZXh0PgoKPCEtLSDikaAgYXBwIC0+IGVuZ2luZSAtLT4KPHBhdGggY2xhc3M9ImEgYS1vIiBkPSJNMjYwIDIwMCBIMzA0IiBtYXJrZXItZW5kPSJ1cmwoI2hvKSIvPgo8Y2lyY2xlIGNsYXNzPSJuLW8iIGN4PSIyODIiIGN5PSIxODYiIHI9IjEwIi8+PHRleHQgY2xhc3M9Im51bSIgeD0iMjgyIiB5PSIxOTAiPjE8L3RleHQ+Cgo8IS0tID09PT09PT09PT09PSBvdXRzaWRlOiB2ZXJpZmllciBhbmQgcmVwbGljYSA9PT09PT09PT09PT0gLS0+CjxyZWN0IGNsYXNzPSJ2ZXIiIHg9IjgwMCIgeT0iMTAwIiB3aWR0aD0iMzcwIiBoZWlnaHQ9IjExOCIgcng9IjEyIi8+Cjx0ZXh0IGNsYXNzPSJoIiB4PSI4MTgiIHk9IjEyOCI+VmVyaWZpZXI6IGF1ZGl0b3IsIGluc3BlY3RvciwgY2xpZW50PC90ZXh0Pgo8dGV4dCBjbGFzcz0iYiIgeD0iODE4IiB5PSIxNTIiPmNoZWNrcyBzaWduZWQgc3RhdGVzIGFuZCBwcm9vZnMgd2l0aDwvdGV4dD4KPHRleHQgY2xhc3M9Im0iIHg9IjgxOCIgeT0iMTcyIj5pbW11X3ZlcmlmeS5jPC90ZXh0Pjx0ZXh0IGNsYXNzPSJiIiB4PSI5MjIiIHk9IjE3MiI+KHN0YW5kYWxvbmUsIG5vIFNRTGl0ZSk8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJiIiB4PSI4MTgiIHk9IjE5MiI+b3IgdGhlIHNhbWUgY2hlY2tzIGluIFNRTDsgYWxzbyBhY2NlcHRzPC90ZXh0Pgo8dGV4dCBjbGFzcz0iYiIgeD0iODE4IiB5PSIyMTAiPmltbXVkYidzIG93biBwcm9vZnMgKHNhbWUgZm9ybWF0cyk8L3RleHQ+Cgo8cmVjdCBjbGFzcz0iaW1tdWRiIiB4PSI4MDAiIHk9IjIzMiIgd2lkdGg9IjM3MCIgaGVpZ2h0PSIxMTgiIHJ4PSIxMiIvPgo8dGV4dCBjbGFzcz0iaCIgeD0iODE4IiB5PSIyNjAiPmltbXUtc2hpcCDihpIgaW1tdWRiIHJlcGxpY2EgKG9wdGlvbmFsKTwvdGV4dD4KPHRleHQgY2xhc3M9ImIiIHg9IjgxOCIgeT0iMjg0Ij5zaGlwcyBlYWNoIGNvbW1pdHRlZCB0cmFuc2FjdGlvbiB3aXRoPC90ZXh0Pgo8dGV4dCBjbGFzcz0ibSIgeD0iODE4IiB5PSIzMDQiPmltbXVfZXhwb3J0X3R4PC90ZXh0Pjx0ZXh0IGNsYXNzPSJiIiB4PSI5MzAiIHk9IjMwNCI+4oaSIGltbXVkYiByZXBsaWNhdGVUeDwvdGV4dD4KPHRleHQgY2xhc3M9ImIiIHg9IjgxOCIgeT0iMzI0Ij5ieXRlLWlkZW50aWNhbCwgc28gaW1tdWRiJ3Mgb3duIGNsaWVudHM8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJiIiB4PSI4MTgiIHk9IjM0MiI+dmVyaWZ5IHRoZSBzYW1lIHRyYW5zYWN0aW9uczwvdGV4dD4KCjxwYXRoIGNsYXNzPSJhIGEtZyIgZD0iTTc0MCAyMTQgQyA3NzIgMjE0LCA3NzAgMTYwLCA3OTYgMTYwIiBtYXJrZXItZW5kPSJ1cmwoI2hnKSIvPgo8cGF0aCBjbGFzcz0iYSBhLXkiIGQ9Ik03NDAgMjIyIEMgNzc2IDIyMiwgNzY4IDI5MiwgNzk2IDI5MiIgbWFya2VyLWVuZD0idXJsKCNoeSkiLz4KCgo8IS0tID09PT09PT09PT09PSB0aGUgZmlsZSA9PT09PT09PT09PT0gLS0+CjxyZWN0IGNsYXNzPSJmaWxlIiB4PSIzMCIgeT0iMzkyIiB3aWR0aD0iMTE0MCIgaGVpZ2h0PSIzMTYiIHJ4PSIxNiIvPgo8dGV4dCBjbGFzcz0iaCIgeD0iNTAiIHk9IjQyMCI+YXBwLmRiOiBvbmUgb3JkaW5hcnkgU1FMaXRlIGZpbGU8L3RleHQ+Cgo8IS0tIHlvdXIgdGFibGVzIC0tPgo8cmVjdCBjbGFzcz0iYm94IiB4PSI1MCIgeT0iNDM2IiB3aWR0aD0iNTIwIiBoZWlnaHQ9IjE5MCIgcng9IjEyIi8+Cjx0ZXh0IGNsYXNzPSJoIiB4PSI2OCIgeT0iNDYyIj5Zb3VyIHRhYmxlczwvdGV4dD4KPHJlY3QgY2xhc3M9InNxbGl0ZSIgeD0iNjYiIHk9IjQ3NCIgd2lkdGg9IjQ4OCIgaGVpZ2h0PSI5NiIgcng9IjgiLz4KPHRleHQgY2xhc3M9Im0iIHg9IjgwIiB5PSI0OTYiPm9yZGVycyAoaWQgSU5URUdFUiBQUklNQVJZIEtFWSwgY3VzdG9tZXIgVEVYVCwgdG90YWwgUkVBTCkgU1RSSUNUPC90ZXh0Pgo8dGV4dCBjbGFzcz0ibGJsIGMtbyIgeD0iODAiIHk9IjUxNiI+bGVkZ2VyZWQ6IGxpdmUgcm93cyBhcyBhbHdheXMsIHBsdXMgZ2VuZXJhdGVkIHRyaWdnZXJzPC90ZXh0Pgo8cmVjdCBjbGFzcz0iaW1tdTIiIHg9IjgwIiB5PSI1MjYiIHdpZHRoPSI0NjAiIGhlaWdodD0iMzQiIHJ4PSI2Ii8+Cjx0ZXh0IGNsYXNzPSJtcyIgeD0iOTAiIHk9IjU0MSI+QUZURVIgSU5TRVJUIC8gQUZURVIgVVBEQVRFIC8gQkVGT1JFIERFTEVURSAodmVyc2lvbmVkKTwvdGV4dD4KPHRleHQgY2xhc3M9Im0iIHg9IjkwIiB5PSI1NTUiPlNFTEVDVCBpbW11X3JlY29yZCh0YWJsZV9pZCwgb3AsIE5FVy5pZCk8L3RleHQ+CjxyZWN0IGNsYXNzPSJzb2Z0IiB4PSI2NiIgeT0iNTgwIiB3aWR0aD0iNDg4IiBoZWlnaHQ9IjM0IiByeD0iOCIvPgo8dGV4dCBjbGFzcz0ibSIgeD0iODAiIHk9IjYwMiI+c2Vzc2lvbnMsIGNhY2hlLCBzdG9jayDigKY8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJzIiB4PSIyNzAiIHk9IjYwMiI+cGxhaW4gdGFibGVzOiB1bnRvdWNoZWQsIG5vIG92ZXJoZWFkPC90ZXh0PgoKPCEtLSBzaGFkb3cgdGFibGVzIC0tPgo8cmVjdCBjbGFzcz0iaW1tdSIgeD0iNjAwIiB5PSI0MzYiIHdpZHRoPSI1NTAiIGhlaWdodD0iMTkwIiByeD0iMTIiLz4KPHRleHQgY2xhc3M9ImgiIHg9IjYxOCIgeT0iNDYyIj5UaGUgbGVkZ2VyOiBzaGFkb3cgdGFibGVzIGluIHRoZSBzYW1lIGZpbGU8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJsYmwgYy1iIiB4PSI2MTgiIHk9IjQ4MCI+aW1tdWRiJ3MgdHJhbnNhY3Rpb24gZm9ybWF0LCBieXRlIGZvciBieXRlPC90ZXh0Pgo8cmVjdCBjbGFzcz0iaW1tdTIiIHg9IjYxNiIgeT0iNDkyIiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjM4IiByeD0iNiIvPgo8dGV4dCBjbGFzcz0ibSIgeD0iNjI2IiB5PSI1MDgiPl9pbW11X2VudHJpZXM8L3RleHQ+PHRleHQgY2xhc3M9InMiIHg9IjYyNiIgeT0iNTIzIj5ldmVyeSByb3cgdmVyc2lvbiwgaW1tdWRiLWVuY29kZWQ8L3RleHQ+CjxyZWN0IGNsYXNzPSJpbW11MiIgeD0iODgwIiB5PSI0OTIiIHdpZHRoPSIyNTYiIGhlaWdodD0iMzgiIHJ4PSI2Ii8+Cjx0ZXh0IGNsYXNzPSJtIiB4PSI4OTAiIHk9IjUwOCI+X2ltbXVfdHg8L3RleHQ+PHRleHQgY2xhc3M9InMiIHg9Ijg5MCIgeT0iNTIzIj5vbmUgcm93IHBlciB0cmFuc2FjdGlvbjogRWgsIEFsaCwgQmxSb290PC90ZXh0Pgo8cmVjdCBjbGFzcz0iaW1tdTIiIHg9IjYxNiIgeT0iNTM2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjM4IiByeD0iNiIvPgo8dGV4dCBjbGFzcz0ibSIgeD0iNjI2IiB5PSI1NTIiPl9pbW11X25vZGVzPC90ZXh0Pjx0ZXh0IGNsYXNzPSJzIiB4PSI2MjYiIHk9IjU2NyI+aGFzaCB0cmVlIG92ZXIgYWxsIEFsaCB2YWx1ZXM8L3RleHQ+CjxyZWN0IGNsYXNzPSJpbW11MiIgeD0iODgwIiB5PSI1MzYiIHdpZHRoPSIyNTYiIGhlaWdodD0iMzgiIHJ4PSI2Ii8+Cjx0ZXh0IGNsYXNzPSJtIiB4PSI4OTAiIHk9IjU1MiI+X2ltbXVfdGFibGVzIC8gX2ltbXVfY29sdW1uczwvdGV4dD48dGV4dCBjbGFzcz0icyIgeD0iODkwIiB5PSI1NjciPmNhdGFsb2cgd2l0aCBpbW11ZGIgaWRzPC90ZXh0Pgo8cmVjdCBjbGFzcz0iaW1tdTIiIHg9IjYxNiIgeT0iNTgwIiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjM4IiByeD0iNiIvPgo8dGV4dCBjbGFzcz0ibSIgeD0iNjI2IiB5PSI1OTYiPl9pbW11X21ldGEgLyBfaW1tdV9zdGF0ZXM8L3RleHQ+PHRleHQgY2xhc3M9InMiIHg9IjYyNiIgeT0iNjExIj5uYW1lLCBzaWduZXIga2V5LCBzdGF0ZXMgaGFuZGVkIG91dDwvdGV4dD4KPHJlY3QgY2xhc3M9ImltbXUyIiB4PSI4ODAiIHk9IjU4MCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIzOCIgcng9IjYiLz4KPHRleHQgY2xhc3M9Im0iIHg9Ijg5MCIgeT0iNTk2Ij5faW1tdV9pbmRleCAob3B0aW9uYWwpPC90ZXh0Pjx0ZXh0IGNsYXNzPSJzIiB4PSI4OTAiIHk9IjYxMSI+cHJvdmVzIGN1cnJlbnQgdmFsdWUgb3IgYWJzZW5jZTwvdGV4dD4KCjwhLS0gY29tbWl0IGJhbmQgLS0+CjxyZWN0IGNsYXNzPSJjb21taXQiIHg9IjUwIiB5PSI2NDAiIHdpZHRoPSIxMTAwIiBoZWlnaHQ9IjUyIiByeD0iMTAiLz4KPGNpcmNsZSBjbGFzcz0ibi1vIiBjeD0iNzYiIGN5PSI2NjYiIHI9IjExIi8+PHRleHQgY2xhc3M9Im51bSIgeD0iNzYiIHk9IjY3MCI+NTwvdGV4dD4KPHRleHQgY2xhc3M9ImNvbW1pdHQiIHg9Ijk2IiB5PSI2NjIiPkNPTU1JVDogU1FMaXRlIHdyaXRlcyB5b3VyIHJvd3MgYW5kIHRoZSBsZWRnZXIgcm93cyBpbiBvbmUgYXRvbWljLCBkdXJhYmxlIHRyYW5zYWN0aW9uIChzeW5jaHJvbm91cyA9IEZVTEwpPC90ZXh0Pgo8dGV4dCBjbGFzcz0iY29tbWl0cyIgeD0iOTYiIHk9IjY4MiI+b25lIGNvbW1pdHRlZCBTUUxpdGUgdHJhbnNhY3Rpb24gPSBleGFjdGx5IG9uZSBpbW11ZGIgdHJhbnNhY3Rpb24gwrcgUk9MTEJBQ0sgcmVtb3ZlcyBib3RoIMK3IG5vIGNvbW1pdCBvciByb2xsYmFjayBob29rcyBhcmUgaW5zdGFsbGVkPC90ZXh0PgoKPCEtLSDikaEgZW5naW5lIHdyaXRlcyByb3cgKCsgdHJpZ2dlciBmaXJlcykgLS0+CjxwYXRoIGNsYXNzPSJhIGEtbyIgZD0iTTM4MCAzMzQgViA0NjgiIG1hcmtlci1lbmQ9InVybCgjaG8pIi8+CjxjaXJjbGUgY2xhc3M9Im4tbyIgY3g9IjM4MCIgY3k9IjM3MiIgcj0iMTAiLz48dGV4dCBjbGFzcz0ibnVtIiB4PSIzODAiIHk9IjM3NiI+MjwvdGV4dD4KPHRleHQgY2xhc3M9ImxibCBjLW8iIHg9IjM5NCIgeT0iMzY4Ij53cml0ZXMgdGhlIHJvdyw8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJsYmwgYy1vIiB4PSIzOTQiIHk9IjM4NCI+ZmlyZXMgdGhlIHRyaWdnZXI8L3RleHQ+Cgo8IS0tIOKRoiB0cmlnZ2VyIGNhbGxzIGltbXVfcmVjb3JkIC0tPgo8cGF0aCBjbGFzcz0iYSBhLWIiIGQ9Ik01NDAgNTQzIEggNTg1IFYgMzMwIiBtYXJrZXItZW5kPSJ1cmwoI2hiKSIvPgo8Y2lyY2xlIGNsYXNzPSJuLWIiIGN4PSI1ODUiIGN5PSIzNzIiIHI9IjEwIi8+PHRleHQgY2xhc3M9Im51bSIgeD0iNTg1IiB5PSIzNzYiPjM8L3RleHQ+Cgo8IS0tIOKRoyBpbW11X3JlY29yZCB3cml0ZXMgZW50cmllcyAtLT4KPHBhdGggY2xhc3M9ImEgYS1iIiBkPSJNNzAwIDMyNCBDIDcwMCAzODAsIDc0NCAzODAsIDc0NCA0MzIiIG1hcmtlci1lbmQ9InVybCgjaGIpIi8+CjxjaXJjbGUgY2xhc3M9Im4tYiIgY3g9IjcyNCIgY3k9IjM3OCIgcj0iMTAiLz48dGV4dCBjbGFzcz0ibnVtIiB4PSI3MjQiIHk9IjM4MiI+NDwvdGV4dD4KCjx0ZXh0IGNsYXNzPSJsYmwgYy1iIiB4PSI2MDAiIHk9IjM2OCI+dHJpZ2dlciBjYWxsczwvdGV4dD4KPHRleHQgY2xhc3M9ImxibCBjLWIiIHg9IjYwMCIgeT0iMzg0Ij5pbW11X3JlY29yZChwayk8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJsYmwgYy1iIiB4PSI3NjAiIHk9IjM3NCI+cmVhZHMgdGhlIHJvdywgZW5jb2RlcyBpdCwgdXBzZXJ0cyB0aGUgZW50cnk6PC90ZXh0Pgo8dGV4dCBjbGFzcz0ibGJsIGMtYiIgeD0iNzYwIiB5PSIzOTAiPnNhbWUgZmlsZSwgc2FtZSB0cmFuc2FjdGlvbjwvdGV4dD4KCjwhLS0gPT09PT09PT09PT09IGJvdHRvbTogdGhlIHdyaXRlIHBhdGggYW5kIHdoYXQgc3RheXMgdGhlIHNhbWUgPT09PT09PT09PT09IC0tPgo8cmVjdCBjbGFzcz0iYm94IiB4PSIzMCIgeT0iNzI4IiB3aWR0aD0iNTYwIiBoZWlnaHQ9IjE3MCIgcng9IjEyIi8+Cjx0ZXh0IGNsYXNzPSJoIiB4PSI0OCIgeT0iNzU2Ij5UaGUgd3JpdGUgcGF0aCwgc3RlcCBieSBzdGVwPC90ZXh0Pgo8dGV4dCBjbGFzcz0iYiIgeD0iNDgiIHk9Ijc4MiI+PHRzcGFuIGNsYXNzPSJsYmwgYy1vIj4xPC90c3Bhbj4gIFRoZSBhcHAgcnVucyBvcmRpbmFyeSBTUUwgaW4gaXRzIG93biB0cmFuc2FjdGlvbi48L3RleHQ+Cjx0ZXh0IGNsYXNzPSJiIiB4PSI0OCIgeT0iODAyIj48dHNwYW4gY2xhc3M9ImxibCBjLW8iPjI8L3RzcGFuPiAgU1FMaXRlIHdyaXRlcyB0aGUgcm93OyB0aGUgZ2VuZXJhdGVkIHRyaWdnZXIgZmlyZXMuPC90ZXh0Pgo8dGV4dCBjbGFzcz0iYiIgeD0iNDgiIHk9IjgyMiI+PHRzcGFuIGNsYXNzPSJsYmwgYy1iIj4zPC90c3Bhbj4gIFRoZSB0cmlnZ2VyIHBhc3NlcyBvbmx5IHRoZSBwcmltYXJ5IGtleSB0byBpbW11X3JlY29yZC48L3RleHQ+Cjx0ZXh0IGNsYXNzPSJiIiB4PSI0OCIgeT0iODQyIj48dHNwYW4gY2xhc3M9ImxibCBjLWIiPjQ8L3RzcGFuPiAgaW1tdV9yZWNvcmQgcmVhZHMgdGhlIHJvdyBpdHNlbGYsIGVuY29kZXMgaXQsIGFkZHMgdGhlIGVudHJ5LjwvdGV4dD4KPHRleHQgY2xhc3M9ImIiIHg9IjQ4IiB5PSI4NjIiPjx0c3BhbiBjbGFzcz0ibGJsIGMtbyI+NTwvdHNwYW4+ICBDT01NSVQgbWFrZXMgcm93IGFuZCBlbnRyeSBkdXJhYmxlIHRvZ2V0aGVyLjwvdGV4dD4KPHRleHQgY2xhc3M9ImIiIHg9IjQ4IiB5PSI4ODIiPiAgICBIYXNoZXMgKEVoLCBBbGgpIGFyZSBjb21wdXRlZCBvbiB0aGUgZmlyc3QgcHVibGljYXRpb24gYWZ0ZXIgaXQuPC90ZXh0PgoKPHJlY3QgY2xhc3M9ImJveCIgeD0iNjEwIiB5PSI3MjgiIHdpZHRoPSI1NjAiIGhlaWdodD0iMTcwIiByeD0iMTIiLz4KPHRleHQgY2xhc3M9ImgiIHg9IjYyOCIgeT0iNzU2Ij5XaGF0IHN0YXlzIHRoZSBzYW1lLCB3aGF0IGlzIGNoZWNrZWQ8L3RleHQ+Cjx0ZXh0IGNsYXNzPSJiIiB4PSI2MjgiIHk9Ijc4MiI+4oCiIE5vIFNRTGl0ZSBwYXRjaCBvciBmb3JrLCBubyBob29rczogeW91ciBvd24gaG9va3Mga2VlcCB3b3JraW5nLjwvdGV4dD4KPHRleHQgY2xhc3M9ImIiIHg9IjYyOCIgeT0iODAyIj7igKIgUmVhZHMgb2YgbGVkZ2VyZWQgdGFibGVzIHJ1biBhdCBwbGFpbiBTUUxpdGUgc3BlZWQuPC90ZXh0Pgo8dGV4dCBjbGFzcz0iYiIgeD0iNjI4IiB5PSI4MjIiPuKAoiBQcm9vZnMgYW5kIHN0YXRlcyBvbmx5IGV2ZXIgY292ZXIgY29tbWl0dGVkIHRyYW5zYWN0aW9ucy48L3RleHQ+Cjx0ZXh0IGNsYXNzPSJiIiB4PSI2MjgiIHk9Ijg0MiI+4oCiIEVkaXRzIGJlaGluZCB0aGUgZXh0ZW5zaW9uJ3MgYmFjazogaW1tdV9hdWRpdCBhbmQgcHJvb2ZzIGZhaWwuPC90ZXh0Pgo8dGV4dCBjbGFzcz0iYiIgeD0iNjI4IiB5PSI4NjIiPuKAoiBVbnN1cHBvcnRlZCB0YWJsZXMgYXJlIHJlZnVzZWQgd2l0aCB0aGUgcmVhc29uLCBuZXZlciBkZWdyYWRlZC48L3RleHQ+Cjx0ZXh0IGNsYXNzPSJiIiB4PSI2MjgiIHk9Ijg4MiI+4oCiIFdpdGhvdXQgdGhlIGV4dGVuc2lvbiB0aGUgZmlsZSBzdGlsbCBvcGVuczsgbGVkZ2VyZWQgdGFibGVzIGFyZSByZWFkLW9ubHkuPC90ZXh0Pgo8L3N2Zz4K" width="1200" height="920" alt="How immu-sqlite works inside SQLite. The app sends ordinary SQL to an unchanged SQLite engine. A generated trigger on a ledgered table calls immu_record with the primary key; immu_record reads the row, encodes it as an immudb SQL entry and stores it in shadow tables (_immu_entries, _immu_tx, _immu_nodes and catalog tables) in the same file. One COMMIT makes data and ledger durable together: one SQLite transaction is one immudb transaction. Publication functions hand out signed states and proofs to verifiers (immu_verify.c or SQL) and to immu-ship, which feeds an immudb replica."></a>
+    <figcaption class="hint">Source: <code>docs/how-it-works.svg</code> (click to open it full size when this page is next to it). Details in <code>docs/plan.md</code>, "Data model".</figcaption>
+  </figure>
+
+  <h2 id="install">Install and integrate</h2>
+  <p>immu-sqlite is a SQLite extension. Your schema, queries and SQLite driver stay as they are. You load the extension and run two setup calls.</p>
+
+  <div class="steps">
+    <div class="card step"><div class="stepno">1</div><div class="stepbody">
+      <h3>Build</h3>
+      <p>Needs only a C99 compiler. Fetching the pinned SQLite is the one step that uses the network.</p>
+<pre><code>make sqlite          # once: fetch the pinned SQLite amalgamation
+make amalgamation    # build/dist/immu.c + immu.h  (extension and verifier)
+                     # build/dist/immu_verify.c + .h  (verifier only, no SQLite)
+make loadable        # build/dist/immu.dylib (macOS) or immu.so (Linux)
+make dist            # build/dist/immu-sqlite-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;.tar.gz</code></pre>
+      <p class="hint">Keep the library named <code>immu.*</code> or <code>libimmu.*</code>: SQLite derives the entry point <code>sqlite3_immu_init</code> from the file name.</p>
+    </div></div>
+
+    <div class="card step"><div class="stepno">2</div><div class="stepbody">
+      <h3>Load it on every connection</h3>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="tabpanel"></div>
+      <p class="hint" id="tabnote"></p>
+    </div></div>
+
+    <div class="card step"><div class="stepno">3</div><div class="stepbody">
+      <h3>Make tables tamper-evident</h3>
+      <p>Both calls are idempotent, so they can run at every start.</p>
+<pre><code>SELECT immu_init('appdb');      -- once per file; the name is part of every signed state
+SELECT immu_enable('orders');   -- once per table; existing rows are backfilled
+SELECT * FROM immu_check;       -- no rows = ready; otherwise each row says how to fix it
+
+INSERT INTO orders VALUES (1, 'acme', 120.0);   -- from here on, ordinary SQL</code></pre>
+      <p class="hint">Opt-in current-value index: <code>immu_init('appdb', '{"index": true}')</code>. Change a ledgered table only through <code>immu_alter('orders', 'ALTER TABLE …')</code>.</p>
+    </div></div>
+
+    <div class="card step"><div class="stepno">4</div><div class="stepbody">
+      <h3>Prove, verify, audit</h3>
+<pre><code>SELECT immu_state();                              -- signed state (immudb ImmutableState)
+SELECT immu_verifiable_sql_get('orders', 1, 41);  -- row + proof from trusted tx 41
+SELECT immu_verifiable_latest('orders', 1, 41);   -- current value or absence (index)
+SELECT immu_verify_sql_entry(:proof, :expect, :trusted_state);  -- verify in SQL
+SELECT count(*) FROM immu_audit;                  -- 0 rows = no tampering found</code></pre>
+      <p class="hint">Proofs are immudb's own protobuf messages: immudb SDKs verify them unchanged. Clients without SQLite use the standalone C verifier <code>immu_verify.c</code>. To replicate to an immudb server, run <code>immu-ship --db app.sqlite --to immudbs://user@host:3322/db</code>.</p>
+    </div></div>
+
+    <div class="card step"><div class="stepno">5</div><div class="stepbody">
+      <h3>Sign states (optional)</h3>
+      <p>The private key never enters the extension. In C, register a callback with <code>immu_set_signer(db, callback, ctx)</code>. From any language, sign with your own crypto library:</p>
+<pre><code>SELECT immu_state('unsigned');                       -- state S
+SELECT immu_state_digest(:S, 'payload');             -- sign these bytes: ECDSA P-256 + SHA-256
+SELECT immu_attach_signature(:S, :sig, :public_key); -- checked, returns the signed state</code></pre>
+    </div></div>
+  </div>
+
+  <h3 style="margin-top:28px">Integration effort compared</h3>
+  <p>The lines you write, taken from the README quick starts and the tested wrapper matrix (<code>make wrappers</code>). These are counts, not timings.</p>
+  <div class="card tablewrap" style="margin-top:10px"><table>
+    <thead><tr><th>Environment</th><th style="text-align:left">Load step</th><th style="text-align:left">Setup</th><th style="text-align:left">Schema and queries</th></tr></thead>
+    <tbody>
+      <tr><td>C / C++, static</td><td class="l">2 lines + add <code>immu.c</code> to the build</td><td class="l">2 SQL calls</td><td class="l">unchanged</td></tr>
+      <tr><td>Python <code>sqlite3</code></td><td class="l">1 line</td><td class="l">2 SQL calls</td><td class="l">unchanged</td></tr>
+      <tr><td>Node <code>node:sqlite</code></td><td class="l">1 option + 1 line</td><td class="l">2 SQL calls</td><td class="l">unchanged</td></tr>
+      <tr><td>Bun <code>bun:sqlite</code></td><td class="l">2 lines</td><td class="l">2 SQL calls</td><td class="l">unchanged</td></tr>
+      <tr><td>Rust <code>rusqlite</code></td><td class="l">4 lines</td><td class="l">2 SQL calls</td><td class="l">unchanged</td></tr>
+      <tr><td>sqlite3 CLI</td><td class="l">1 line</td><td class="l">2 SQL calls</td><td class="l">unchanged</td></tr>
+      <tr><td>immudb (any SDK), for comparison</td><td class="l">run a server, change the default credentials, create the database, add an SDK, open a session</td><td class="l"><code>CREATE TABLE</code> rewritten in immudb's dialect</td><td class="l">every query moves to the SDK; existing rows copied over in transactions of at most 1,024 entries</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="grid2">
+    <div class="card"><h3>What loading costs</h3>
+      <p>Per connection, p50: registration 0.21 ms static and 0.33 ms loadable. Most of it is loading the schema, which the app's first statement pays anyway: without the extension, the first point read on a fresh connection takes 0.20 ms. <code>immu_check</code> 0.05 ms. A whole connection-per-request cycle takes 0.45 ms, against 0.32 ms without the extension.</p></div>
+    <div class="card"><h3>Requirements</h3>
+      <ul class="notes" style="margin:6px 0 0">
+        <li>SQLite 3.37.0 or later with the JSON functions. Loading refuses an older SQLite with a message.</li>
+        <li>Tables with a primary key of at most 8 columns, best declared <code>STRICT</code>. <code>immu_enable</code> rejects anything outside the supported subset and says why.</li>
+        <li>Open the ledgered file as <code>main</code>, never with <code>ATTACH</code>. Loading sets <code>synchronous = FULL</code> and <code>recursive_triggers = ON</code>.</li>
+        <li>The host SQLite must allow loading extensions. Apple's <code>/usr/bin/sqlite3</code>, <code>/usr/bin/python3</code> and Bun's default SQLite don't; link it statically there.</li>
+      </ul></div>
+  </div>
+
+  <h2>All numbers</h2>
+  <div class="card tablewrap" style="margin-top:12px"><table id="tbl"></table></div>
+
+  <h2>How to read this</h2>
+  <ul class="notes">
+    <li>Everything ran on one machine with one client, on one SSD. immudb's group commit would do better with several concurrent clients, which this benchmark does not measure.</li>
+    <li>The SQLite rows use <code>F_FULLFSYNC</code>, which flushes the drive cache as immudb's Go <code>File.Sync</code> does. Write numbers therefore compare durability policies as much as engines.</li>
+    <li>The 100-row batch shows the largest gap to SQLite (0.72×). It is the cost of hashing and storing every row version. With the current-value index on, a 100-row transaction takes 12.3 ms (immudb: 23.6 ms).</li>
+    <li>Not measured: concurrent writers, Linux and x86-64, the 32-bit build.</li>
+    <li>Install steps and load snippets match <code>README.md</code>; each snippet ran under <code>make wrappers</code> on macOS arm64. Linux builds were not run.</li>
+    <li>Reproduce with <code>make bench</code> (about 16 minutes) and <code>bench/run-replication.sh</code>.</li>
+  </ul>
+</main>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const S = {
+  sqlite: { name: "Plain SQLite", c: "--s-sqlite" },
+  immu:   { name: "immu-sqlite", c: "--s-immu" },
+  immuK:  { name: "immu-sqlite, cached key table", c: "--s-immu-2" },
+  immuM:  { name: "immu-sqlite, key table + memo", c: "--s-immu-3" },
+  emb:    { name: "immudb embedded", c: "--s-emb" },
+  srv:    { name: "immudb server", c: "--s-srv" },
+};
+
+// Phase 5 main run (build/bench-p5), WAL durable, p50 ms / ops/s
+const DB = [
+  { t: "Single-row insert", u: "commits/s", rows: [["sqlite",222,4.253],["immu",209,4.370],["emb",50,19.80],["srv",47,21.00]] },
+  { t: "100-row transaction", u: "rows/s", rows: [["sqlite",21704,4.293],["immu",15608,6.199],["emb",4284,23.56],["srv",4169,23.89]] },
+  { t: "Single-row update", u: "commits/s", rows: [["sqlite",224,4.253],["immu",212,4.308],["emb",50,19.81],["srv",47,20.95]] },
+  { t: "Point read by key", u: "reads/s", rows: [["sqlite",1245299,0.001],["immu",1256408,0.001],["emb",117944,0.008],["srv",12959,0.075]] },
+  { t: "Make an existing table tamper-evident", u: "rows/s", rows: [["immu",95293,null],["emb",28150,null],["srv",28575,null]], note: "immudb: inserting the same 20,000 rows" },
+];
+// Prove and verify speed-up run (build/bench-p6), p50 µs
+const PROOF = [
+  { t: "Signed state", rows: [["immu",8],["emb",15],["srv",78]] },
+  { t: "Prove a row (signed)", rows: [["immu",37],["emb",50],["srv",151]] },
+  { t: "Verify a row", rows: [["immu",42],["immuK",24],["immuM",16],["emb",47],["srv",227]], note: "server: VerifyRow end to end, round trip included" },
+];
+const LATEST = [
+  { t: "Current value, with index", rows: [["immu",49,"prove"],["immu",69,"verify"]] },
+  { t: "Absence (key never written)", rows: [["immu",12,"prove"]] },
+];
+const SPEED = [
+  ["Prove a row", 138, 37], ["Verify a row", 389, 42],
+  ["Prove current value (index)", 182, 49], ["Verify current value (index)", 755, 69],
+  ["Verify current value (signed claim)", 1131, 96], ["Prove absence", 37, 12],
+];
+const REPL = [["immu-ship, sequential (first version)",56,"immu"],["immu-ship, window of 10",400,"immu"],["immudb's own replication",421,"emb"]];
+
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(2) + " M" : n >= 1e4 ? Math.round(n/1e3) + "k" : n >= 1e3 ? (n/1e3).toFixed(1) + "k" : String(n);
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a = {}, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const tip = document.getElementById("tip");
+function showTip(ev, html) { tip.innerHTML = html; tip.style.opacity = 1; moveTip(ev); }
+function moveTip(ev) { const w = tip.offsetWidth; let x = ev.clientX + 14; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; tip.style.left = x + "px"; tip.style.top = (ev.clientY + 14) + "px"; }
+function hideTip() { tip.style.opacity = 0; }
+
+// Horizontal bars: rows = [{label, value, color, valueText, tip}]
+const queue = [];
+function hbars(container, rows, opts) { queue.push(() => draw(container, rows, opts || {})); }
+function draw(container, rows, { labelW = 150, max } = {}) {
+  const W = Math.max(220, container.clientWidth || 460), rowH = 30, barH = 18, pad = 6;
+  labelW = Math.min(labelW, Math.round(W * 0.42));
+  const valW = W < 420 && labelW > 160 ? 130 : 78;
+  const H = rows.length * rowH + pad;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img" }, container);
+  const plotW = W - labelW - valW;
+  const m = max ?? Math.max(...rows.map(r => r.value));
+  el("line", { x1: labelW, x2: labelW, y1: 0, y2: H, stroke: css("--axis"), "stroke-width": 1 }, svg);
+  rows.forEach((r, i) => {
+    const g = el("g", { class: "row" }, svg);
+    const y = pad / 2 + i * rowH + (rowH - barH) / 2;
+    const w = Math.max(3, plotW * r.value / m);
+    const lab = el("text", { x: labelW - 8, y: y + barH / 2 + 4, "text-anchor": "end" }, g); lab.textContent = r.label;
+    // bar with rounded data end, square at baseline
+    const rr = Math.min(4, w / 2);
+    el("path", { class: "bar", fill: css(r.color),
+      d: `M${labelW},${y} h${w - rr} a${rr},${rr} 0 0 1 ${rr},${rr} v${barH - 2 * rr} a${rr},${rr} 0 0 1 ${-rr},${rr} h${-(w - rr)} z` }, g);
+    const v = el("text", { class: "val", x: labelW + w + 6, y: y + barH / 2 + 4 }, g); v.textContent = r.valueText;
+    const hit = el("rect", { class: "hit", x: 0, y: pad / 2 + i * rowH, width: W, height: rowH }, g);
+    hit.addEventListener("mouseenter", e => showTip(e, r.tip));
+    hit.addEventListener("mousemove", moveTip);
+    hit.addEventListener("mouseleave", hideTip);
+  });
+  container.setAttribute("aria-label", rows.map(r => `${r.label}: ${r.valueText}`).join("; "));
+}
+
+function panel(parent, title, note) {
+  const c = document.createElement("div"); c.className = "card";
+  c.innerHTML = `<h3>${title}</h3>` + (note ? `<div class="hint">${note}</div>` : "");
+  const body = document.createElement("div"); body.style.marginTop = "8px"; c.appendChild(body);
+  parent.appendChild(c); return body;
+}
+
+function render() {
+  for (const id of ["db", "proofs", "latest", "speedup", "repl"]) document.getElementById(id).innerHTML = "";
+  const db = document.getElementById("db");
+  DB.forEach(w => hbars(panel(db, w.t, w.note), w.rows.map(([k, v, ms]) => ({
+    label: S[k].name, value: v, color: S[k].c, valueText: fmt(v),
+    tip: `<b>${S[k].name}</b>${v.toLocaleString("en")} ${w.u}` + (ms != null ? `<div class="m">p50 ${ms} ms</div>` : ""),
+  }))));
+  const pr = document.getElementById("proofs");
+  PROOF.forEach(w => hbars(panel(pr, w.t, w.note), w.rows.map(([k, v]) => ({
+    label: S[k].name.replace("immu-sqlite, ", "+ "), value: v, color: S[k].c, valueText: v + " µs",
+    tip: `<b>${S[k].name}</b>${w.t}: ${v} µs p50<div class="m">${Math.round(1e6 / v).toLocaleString("en")} per second, single thread</div>`,
+  })), { labelW: 160, max: 230 }));
+  const la = document.getElementById("latest");
+  LATEST.forEach(w => {
+    const b = panel(la, w.t, "immudb: no equivalent");
+    hbars(b, w.rows.map(([k, v, what]) => ({ label: `immu-sqlite, ${what}`, value: v, color: S[k].c, valueText: v + " µs",
+      tip: `<b>immu-sqlite</b>${w.t}, ${what}: ${v} µs p50` })), { labelW: 160, max: 230 });
+  });
+  const sp = document.getElementById("speedup");
+  const rows = [];
+  SPEED.forEach(([t, a, b]) => {
+    rows.push({ label: t + " · before", value: a, color: "--axis", valueText: a + " µs", tip: `<b>${t}</b>Phase 5: ${a} µs` });
+    rows.push({ label: "after", value: b, color: S.immu.c, valueText: `${b} µs  (${(a / b).toFixed(1)}× faster)`, tip: `<b>${t}</b>Now: ${b} µs<div class="m">${(a / b).toFixed(1)}× faster than ${a} µs</div>` });
+  });
+  hbars(sp, rows, { labelW: 230 });
+  hbars(document.getElementById("repl"), REPL.map(([t, v, k]) => ({ label: t, value: v, color: S[k].c, valueText: v + " tx/s",
+    tip: `<b>${t}</b>${v} transactions/s catch-up` })), { labelW: 230 });
+  queue.splice(0).forEach(f => f());
+}
+
+function table() {
+  const t = document.getElementById("tbl");
+  let h = `<thead><tr><th>Workload (WAL, durable, p50)</th><th>Plain SQLite</th><th>immu-sqlite</th><th>immudb embedded</th><th>immudb server</th></tr></thead><tbody>`;
+  const cell = (rows, k, f) => { const r = rows.find(x => x[0] === k); return r ? f(r) : `<span class="none">–</span>`; };
+  DB.forEach(w => { h += `<tr><td>${w.t} (${w.u})</td>` + ["sqlite","immu","emb","srv"].map(k => `<td>${cell(w.rows, k, r => r[1].toLocaleString("en") + (r[2] != null ? ` · ${r[2]} ms` : ""))}</td>`).join("") + `</tr>`; });
+  PROOF.forEach(w => { h += `<tr><td>${w.t} (µs)</td><td><span class="none">–</span></td><td>${w.rows.filter(r => r[0].startsWith("immu")).map(r => r[1]).join(" / ")}</td>` + ["emb","srv"].map(k => `<td>${cell(w.rows, k, r => r[1])}</td>`).join("") + `</tr>`; });
+  h += `<tr><td>Prove / verify current value, index (µs)</td><td><span class="none">–</span></td><td>49 / 69</td><td><span class="none">none</span></td><td><span class="none">none</span></td></tr>`;
+  h += `<tr><td>Prove absence (µs)</td><td><span class="none">–</span></td><td>12</td><td><span class="none">none</span></td><td><span class="none">none</span></td></tr>`;
+  h += `<tr><td>Replica catch-up (tx/s)</td><td><span class="none">–</span></td><td>400</td><td colspan="2" style="text-align:center">421 (immudb's own replication)</td></tr>`;
+  t.innerHTML = h + `</tbody>`;
+}
+
+
+const LOAD = [
+  ["C / C++", `#include "immu.h"                 /* build immu.c with -DSQLITE_CORE */
+sqlite3_open("app.db", &db);
+immu_register(db);                /* after every open */`, "Tested with the pinned SQLite 3.54.1 and Apple's system SQLite 3.54.0, also built for a macOS 15 target. Elsewhere sqlite3_auto_extension once per process also works."],
+  ["Python", `import sqlite3
+db = sqlite3.connect("app.db", isolation_level=None)
+db.enable_load_extension(True); db.load_extension("./immu.dylib"); db.enable_load_extension(False)`, "Python 3.13 (SQLite 3.53.1). bindings/python wraps this as immu_sqlite.load(db). macOS /usr/bin/python3 cannot load extensions."],
+  ["Node", `import { DatabaseSync } from "node:sqlite";
+const db = new DatabaseSync("app.db", { allowExtension: true });
+db.loadExtension("./immu.dylib"); db.enableLoadExtension(false);`, "Node 24, node:sqlite (SQLite 3.51.3). bindings/node offers load(db) for Node and Bun."],
+  ["Bun", `import { Database } from "bun:sqlite";
+Database.setCustomSQLite("/path/to/libsqlite3.dylib");   // macOS: before the first Database
+const db = new Database("app.db");
+db.loadExtension("./immu.dylib");`, "Bun 1.3. On macOS Bun's default SQLite is Apple's, which cannot load extensions."],
+  ["Rust", `let db = rusqlite::Connection::open("app.db")?;
+unsafe {
+    let _guard = rusqlite::LoadExtensionGuard::new(&db)?;
+    db.load_extension("./immu.dylib", None::<&str>)?;
+}`, "rusqlite 0.32.1 with features bundled and load_extension (SQLite 3.46.0)."],
+  ["sqlite3 CLI", `sqlite> .load ./immu.dylib`, "A sqlite3 built with extension loading. macOS /usr/bin/sqlite3 has no .load."],
+];
+const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function showTab(i) {
+  document.querySelectorAll("#tabs button").forEach((b, j) => b.setAttribute("aria-selected", i === j));
+  document.getElementById("tabpanel").innerHTML = `<pre><code>${esc(LOAD[i][1])}</code></pre>`;
+  document.getElementById("tabnote").textContent = LOAD[i][2] + " Use immu.so on Linux.";
+}
+LOAD.forEach(([n], i) => { const b = document.createElement("button"); b.setAttribute("role", "tab"); b.textContent = n; b.onclick = () => showTab(i); document.getElementById("tabs").appendChild(b); });
+showTab(0);
+render(); table();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+</script>
+</body>

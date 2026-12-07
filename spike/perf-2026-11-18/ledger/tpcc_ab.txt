@@ -1,0 +1,8 @@
+sqlite nopm 50439 tpm 112099 ok True walmax 600 chk None
+base nopm 12537 tpm 28047 ok True walmax 563 chk 0
+v5 nopm 14667 tpm 32776 ok True walmax 495 chk 0
+v5noidx nopm 16524 tpm 36509 ok True walmax 691 chk 0
+sqlite nopm 92550 tpm 206141 ok True walmax 862 chk None
+base nopm 13311 tpm 29432 ok True walmax 805 chk 0
+v5 nopm 15935 tpm 35293 ok True walmax 828 chk 0
+v5noidx nopm 29009 tpm 64387 ok True walmax 819 chk 0

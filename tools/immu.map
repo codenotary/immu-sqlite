@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Linux version script for the loadable extension: export the entry point only. */
+{
+  global: sqlite3_immu_init;
+  local: *;
+};

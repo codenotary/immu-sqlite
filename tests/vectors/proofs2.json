@@ -1,0 +1,352 @@
+{
+  "db_name": "vectors2",
+  "immudb_commit": "2a8917177ffdc3831e7c7ce99e75874a8b216add",
+  "proofs": [
+    {
+      "name": "sql_regions_eu_1_since_1",
+      "description": "Row regions (region='eu', id=1), latest version (written before ALTER; the value still holds dropped column note), dual proof from tx 1",
+      "table": "regions",
+      "pk_values": [
+        "eu",
+        1
+      ],
+      "tx_id": 7,
+      "prove_since_tx": 1,
+      "message": "immudb.schema.VerifiableSQLEntry",
+      "protobuf": "0a7408071237024d2e000000020000000080657500000000000000000002808000000000000001806575000000000000000000028080000000000000011a370000000400000001000000026575000000020000000800000000000000010000000300000008000000000000000b00000004000000016e12cd050ac5010a76080712201dcf89214c9edd228235be9b1de6a579bc63473d6fa5fa341e4d7999807fc9b9188085dfc80620012a204e3b9e56d162974dddb86859481824d9904a4280e860e74e1792a1f7b1bf61ad30063a20ae0d4d0a9bbbfec0d2bb3a757f6c3ed02770bbcb29ed7a0978a50994b796de8240014a00124b0a2502522e0000000100000002000000008065750000000000000000000280800000000000000112203859d1447526f369cd2976bef04f28f0662973b1749b435275c0a55a04446d7e18371282040a7208011220e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855188085dfc80620052a20f8f0bad91f914f0806d3606065ffe87e028828994ad9386dfe4984309d4bd9343a20000000000000000000000000000000000000000000000000000000000000000040011276080712201dcf89214c9edd228235be9b1de6a579bc63473d6fa5fa341e4d7999807fc9b9188085dfc80620012a204e3b9e56d162974dddb86859481824d9904a4280e860e74e1792a1f7b1bf61ad30063a20ae0d4d0a9bbbfec0d2bb3a757f6c3ed02770bbcb29ed7a0978a50994b796de8240014a001a209fa2138c7f9747bb7a4884eccd69a2a15cfd8ed4a3c96d93e469113ea21e9a891a2002475b662a3474f3b6514ebb57bfbea236301304402acf1521cdda91cfade1b91a20fc1d56d969f2da0d49b7379b2781ab2933e03ab16dc8c743e856f60dd71b919f2a201dcf89214c9edd228235be9b1de6a579bc63473d6fa5fa341e4d7999807fc9b932204f3c117dcbb0ed99408e4e415d6e5681723f232c49001bf9911b44275a23a25e3220de33d79dfc0e7e0013a98c660218257ca901e3e5741b913b8fee226b3cd8199d3a48080610071a201dcf89214c9edd228235be9b1de6a579bc63473d6fa5fa341e4d7999807fc9b91a2035069c5b72939bb2750f36aac358b2feb235193b1687a3b8c9f00386111088821a02100120012802420a08011206726567696f6e4206080212026964420a08031206616d6f756e7442090805120565787472614a140a1028726567696f6e732e616d6f756e742910034a130a0f28726567696f6e732e65787472612910054a100a0c28726567696f6e732e69642910024a140a1028726567696f6e732e726567696f6e291001520b0801120756415243484152520b08021207494e5445474552520b08031207494e5445474552520b08051207564152434841525a04080110085a04080210085a04080310085a040805100060058201020102",
+      "json": {
+        "sqlEntry": {
+          "tx": 7,
+          "key": "Ak0uAAAAAgAAAACAZXUAAAAAAAAAAAACgIAAAAAAAAABgGV1AAAAAAAAAAAAAoCAAAAAAAAAAQ==",
+          "value": "AAAABAAAAAEAAAACZXUAAAACAAAACAAAAAAAAAABAAAAAwAAAAgAAAAAAAAACwAAAAQAAAABbg=="
+        },
+        "verifiableTx": {
+          "tx": {
+            "header": {
+              "id": 7,
+              "prevAlh": "Hc+JIUye3SKCNb6bHealebxjRz1vpfo0Hk15mYB/ybk=",
+              "ts": 1763164800,
+              "nentries": 1,
+              "eH": "TjueVtFil03duGhZSBgk2ZBKQoDoYOdOF5Kh97G/Ya0=",
+              "blTxId": 6,
+              "blRoot": "rg1NCpu7/sDSuzp1f2w+0Cdwu8sp7XoJeKUJlLeW3oI=",
+              "version": 1,
+              "metadata": {}
+            },
+            "entries": [
+              {
+                "key": "AlIuAAAAAQAAAAIAAAAAgGV1AAAAAAAAAAAAAoCAAAAAAAAAAQ==",
+                "hValue": "OFnRRHUm82nNKXa+8E8o8GYpc7F0m0NSdcClWgREbX4=",
+                "vLen": 55
+              }
+            ]
+          },
+          "dualProof": {
+            "sourceTxHeader": {
+              "id": 1,
+              "prevAlh": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+              "ts": 1763164800,
+              "nentries": 5,
+              "eH": "+PC62R+RTwgG02BgZf/ofgKIKJlK2Tht/kmEMJ1L2TQ=",
+              "blRoot": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+              "version": 1
+            },
+            "targetTxHeader": {
+              "id": 7,
+              "prevAlh": "Hc+JIUye3SKCNb6bHealebxjRz1vpfo0Hk15mYB/ybk=",
+              "ts": 1763164800,
+              "nentries": 1,
+              "eH": "TjueVtFil03duGhZSBgk2ZBKQoDoYOdOF5Kh97G/Ya0=",
+              "blTxId": 6,
+              "blRoot": "rg1NCpu7/sDSuzp1f2w+0Cdwu8sp7XoJeKUJlLeW3oI=",
+              "version": 1,
+              "metadata": {}
+            },
+            "inclusionProof": [
+              "n6ITjH+XR7t6SITszWmioVz9jtSjyW2T5GkRPqIemok=",
+              "AkdbZio0dPO2UU67V7++ojYwEwRAKs8VIc3akc+t4bk=",
+              "/B1W2Wny2g1JtzebJ4GrKTPgOrFtyMdD6Fb2DdcbkZ8="
+            ],
+            "targetBlTxAlh": "Hc+JIUye3SKCNb6bHealebxjRz1vpfo0Hk15mYB/ybk=",
+            "lastInclusionProof": [
+              "TzwRfcuw7ZlAjk5BXW5WgXI/IyxJABv5kRtEJ1ojol4=",
+              "3jPXnfwOfgATqYxmAhglfKkB4+V0G5E7j+4iazzYGZ0="
+            ],
+            "linearProof": {
+              "sourceTxId": 6,
+              "TargetTxId": 7,
+              "terms": [
+                "Hc+JIUye3SKCNb6bHealebxjRz1vpfo0Hk15mYB/ybk=",
+                "NQacW3KTm7J1Dzaqw1iy/rI1GTsWh6O4yfADhhEQiII="
+              ]
+            }
+          }
+        },
+        "inclusionProof": {
+          "width": 1
+        },
+        "DatabaseId": 1,
+        "TableId": 2,
+        "PKIDs": [
+          1,
+          2
+        ],
+        "ColNamesById": {
+          "1": "region",
+          "2": "id",
+          "3": "amount",
+          "5": "extra"
+        },
+        "ColIdsByName": {
+          "(regions.amount)": 3,
+          "(regions.extra)": 5,
+          "(regions.id)": 2,
+          "(regions.region)": 1
+        },
+        "ColTypesById": {
+          "1": "VARCHAR",
+          "2": "INTEGER",
+          "3": "INTEGER",
+          "5": "VARCHAR"
+        },
+        "ColLenById": {
+          "1": 8,
+          "2": 8,
+          "3": 8,
+          "5": 0
+        },
+        "MaxColId": 5
+      },
+      "verified_by": "store.VerifyInclusion + store.VerifyDualProof"
+    },
+    {
+      "name": "sql_pairs_neg2_zz_deleted",
+      "description": "Row pairs (n=-2, code='zz') at the transaction that deleted it (AtTx); the entry carries the deleted attribute (md 00), dual proof from tx 1",
+      "table": "pairs",
+      "pk_values": [
+        -2,
+        "zz"
+      ],
+      "at_tx": 8,
+      "tx_id": 8,
+      "prove_since_tx": 1,
+      "message": "immudb.schema.VerifiableSQLEntry",
+      "protobuf": "0a7808081247024d2e0000000100000000807ffffffffffffffe807a7a000000000000000000000000000000000002807ffffffffffffffe807a7a0000000000000000000000000000000000021a27000000030000000100000008fffffffffffffffe00000002000000027a7a0000000300000001792202080112d9050ad1010a76080812205aa07a370f66300b14cfa50a70a7123c99cd4e9ff832c4d153cc112e4b857ee6188085dfc80620012a2046e1b6269f14f52d83873f361c268a6184f81b462835f0c39b3ebb7b71039dc930073a20977ff61a34f8ff408111aeb8828982429976bddb25b38b055e8782c06f5f802340014a0012570a2d02522e000000010000000100000000807ffffffffffffffe807a7a00000000000000000000000000000000000212209d261f0b63053994d64d7b7028d52cda3a8f61a61f6882a4b77374f80f46cb451827220208011282040a7208011220e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855188085dfc80620052a20f8f0bad91f914f0806d3606065ffe87e028828994ad9386dfe4984309d4bd9343a20000000000000000000000000000000000000000000000000000000000000000040011276080812205aa07a370f66300b14cfa50a70a7123c99cd4e9ff832c4d153cc112e4b857ee6188085dfc80620012a2046e1b6269f14f52d83873f361c268a6184f81b462835f0c39b3ebb7b71039dc930073a20977ff61a34f8ff408111aeb8828982429976bddb25b38b055e8782c06f5f802340014a001a209fa2138c7f9747bb7a4884eccd69a2a15cfd8ed4a3c96d93e469113ea21e9a891a2002475b662a3474f3b6514ebb57bfbea236301304402acf1521cdda91cfade1b91a208d3bb341acbed2de5070defc84e6cc76edcb4c50ce6ce5f25e6b015e73be0d8d2a205aa07a370f66300b14cfa50a70a7123c99cd4e9ff832c4d153cc112e4b857ee63220fc1d56d969f2da0d49b7379b2781ab2933e03ab16dc8c743e856f60dd71b919f3220de33d79dfc0e7e0013a98c660218257ca901e3e5741b913b8fee226b3cd8199d3a48080710081a205aa07a370f66300b14cfa50a70a7123c99cd4e9ff832c4d153cc112e4b857ee61a20213c5c886bd26a27b5e034a94a79182f0feb1c351e0d98bfe47d26082fcf37c41a021001200128014205080112016e420808021204636f64654209080312056c6162656c4a100a0c2870616972732e636f64652910024a110a0d2870616972732e6c6162656c2910034a0d0a092870616972732e6e291001520b08011207494e5445474552520b0802120756415243484152520b08031207564152434841525a04080110085a04080210105a040803100060038201020102",
+      "json": {
+        "sqlEntry": {
+          "tx": 8,
+          "key": "Ak0uAAAAAQAAAACAf/////////6AenoAAAAAAAAAAAAAAAAAAAAAAAKAf/////////6AenoAAAAAAAAAAAAAAAAAAAAAAAI=",
+          "value": "AAAAAwAAAAEAAAAI//////////4AAAACAAAAAnp6AAAAAwAAAAF5",
+          "metadata": {
+            "deleted": true
+          }
+        },
+        "verifiableTx": {
+          "tx": {
+            "header": {
+              "id": 8,
+              "prevAlh": "WqB6Nw9mMAsUz6UKcKcSPJnNTp/4MsTRU8wRLkuFfuY=",
+              "ts": 1763164800,
+              "nentries": 1,
+              "eH": "RuG2Jp8U9S2Dhz82HCaKYYT4G0YoNfDDmz67e3EDnck=",
+              "blTxId": 7,
+              "blRoot": "l3/2GjT4/0CBEa64gomCQpl2vdsls4sFXoeCwG9fgCM=",
+              "version": 1,
+              "metadata": {}
+            },
+            "entries": [
+              {
+                "key": "AlIuAAAAAQAAAAEAAAAAgH/////////+gHp6AAAAAAAAAAAAAAAAAAAAAAAC",
+                "hValue": "nSYfC2MFOZTWTXtwKNUs2jqPYaYfaIKkt3N0+A9Gy0U=",
+                "vLen": 39,
+                "metadata": {
+                  "deleted": true
+                }
+              }
+            ]
+          },
+          "dualProof": {
+            "sourceTxHeader": {
+              "id": 1,
+              "prevAlh": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+              "ts": 1763164800,
+              "nentries": 5,
+              "eH": "+PC62R+RTwgG02BgZf/ofgKIKJlK2Tht/kmEMJ1L2TQ=",
+              "blRoot": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+              "version": 1
+            },
+            "targetTxHeader": {
+              "id": 8,
+              "prevAlh": "WqB6Nw9mMAsUz6UKcKcSPJnNTp/4MsTRU8wRLkuFfuY=",
+              "ts": 1763164800,
+              "nentries": 1,
+              "eH": "RuG2Jp8U9S2Dhz82HCaKYYT4G0YoNfDDmz67e3EDnck=",
+              "blTxId": 7,
+              "blRoot": "l3/2GjT4/0CBEa64gomCQpl2vdsls4sFXoeCwG9fgCM=",
+              "version": 1,
+              "metadata": {}
+            },
+            "inclusionProof": [
+              "n6ITjH+XR7t6SITszWmioVz9jtSjyW2T5GkRPqIemok=",
+              "AkdbZio0dPO2UU67V7++ojYwEwRAKs8VIc3akc+t4bk=",
+              "jTuzQay+0t5QcN78hObMdu3LTFDObOXyXmsBXnO+DY0="
+            ],
+            "targetBlTxAlh": "WqB6Nw9mMAsUz6UKcKcSPJnNTp/4MsTRU8wRLkuFfuY=",
+            "lastInclusionProof": [
+              "/B1W2Wny2g1JtzebJ4GrKTPgOrFtyMdD6Fb2DdcbkZ8=",
+              "3jPXnfwOfgATqYxmAhglfKkB4+V0G5E7j+4iazzYGZ0="
+            ],
+            "linearProof": {
+              "sourceTxId": 7,
+              "TargetTxId": 8,
+              "terms": [
+                "WqB6Nw9mMAsUz6UKcKcSPJnNTp/4MsTRU8wRLkuFfuY=",
+                "ITxciGvSaie14DSpSnkYLw/rHDUeDZi/5H0mCC/PN8Q="
+              ]
+            }
+          }
+        },
+        "inclusionProof": {
+          "width": 1
+        },
+        "DatabaseId": 1,
+        "TableId": 1,
+        "PKIDs": [
+          1,
+          2
+        ],
+        "ColNamesById": {
+          "1": "n",
+          "2": "code",
+          "3": "label"
+        },
+        "ColIdsByName": {
+          "(pairs.code)": 2,
+          "(pairs.label)": 3,
+          "(pairs.n)": 1
+        },
+        "ColTypesById": {
+          "1": "INTEGER",
+          "2": "VARCHAR",
+          "3": "VARCHAR"
+        },
+        "ColLenById": {
+          "1": 8,
+          "2": 16,
+          "3": 0
+        },
+        "MaxColId": 3
+      },
+      "verified_by": "store.VerifyInclusion + store.VerifyDualProof"
+    },
+    {
+      "name": "vtx_21_since_1",
+      "description": "Transaction 21 (DDL and DML of four tables) with dual proof from tx 1",
+      "tx_id": 21,
+      "prove_since_tx": 1,
+      "message": "immudb.schema.VerifiableTx",
+      "protobuf": "0aa6050a7608151220d8cbcdaf4104f428183de61454261fe22e89974e14adb918b672414bb96c2f3c188085dfc80620082a203d463d552dd56a2e31ec639356543fbb92a8302d42a957448957294738fbb9fe30143a20ced905002f0669ce44ade162cd567b9c9c9bd3331547c29ef70672417b8ee21a40014a0012530a2d02522e0000000100000001000000008080000000000000038063000000000000000000000000000000000000011220964b77a2693a3e4d45571acbebf66c916a58dfb6087cde82eb49f9065a7857671826123d0a170243544c2e494e4445582e0000000100000006000000001220a90d4563c6a0ae0417ab3110f1ba68592833465954774201b0a69e8c457dc6ad180612450a1f0243544c2e434f4c554d4e2e00000001000000060000000156415243484152122020377faec0500b62e1bd3cd429abaa0bfaaa96ab9f2ee22abe0fa0fc41b0c9b3180612450a1f0243544c2e434f4c554d4e2e000000010000000600000002494e544547455212203bb95be4b0f49664f3463cea9483f730372d8daf14975c63d3ebb551ad2a28fb180612390a130243544c2e5441424c452e00000001000000061220089001a35679a33ef3db0ca350db9b9a2f0136e0e327577b04b3b981274709611804124b0a2502522e000000010000000200000000806575000000000000000000028080000000000000091220a97829a0b8d527ffd1026e20fa77fe3a8cda031cc56f744c1677be449a4dfe02182e123e0a1802522e00000001000000030000000080800000000000000312202cefc7ee6d13170e804a3f2a381eafe6a362cfa13b507fa563f06ed113f79b0f183112420a1c02522e000000010000000600000000806b31000000000000000000021220bd085d5d18a2fb9f1a5f5d808b38419eb5e1ab48b942107b9e8bb23a3bed2f67181e12e8040a7208011220e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855188085dfc80620052a20f8f0bad91f914f0806d3606065ffe87e028828994ad9386dfe4984309d4bd9343a2000000000000000000000000000000000000000000000000000000000000000004001127608151220d8cbcdaf4104f428183de61454261fe22e89974e14adb918b672414bb96c2f3c188085dfc80620082a203d463d552dd56a2e31ec639356543fbb92a8302d42a957448957294738fbb9fe30143a20ced905002f0669ce44ade162cd567b9c9c9bd3331547c29ef70672417b8ee21a40014a001a209fa2138c7f9747bb7a4884eccd69a2a15cfd8ed4a3c96d93e469113ea21e9a891a2002475b662a3474f3b6514ebb57bfbea236301304402acf1521cdda91cfade1b91a20ddc0990c5600e2349a2635d3967f1cff2c6c0660766022f89f60840fd3951d301a208def2334a4d76acb3f327c19ae1f908c00473510b69ebbaf4ed4208b9aa555331a2010a44f1dda97034d362a62763d40caacb7d9bb76653e50e8157db8132e6d31482a20d8cbcdaf4104f428183de61454261fe22e89974e14adb918b672414bb96c2f3c3220218f3fb091e1880f324a9cad48bc51f0fc8644d2f58e959f8f3a97e700ec96d432200c77486e1c0a23f7fa9bf658c162f1d950a827ec36314c1ef1886ad2c79dd9fb3220d4d7bcc9bf1abaf904bb4d2a12079b7080e35ff6350f82ed1c869f0835fdd0ee3a48081410151a20d8cbcdaf4104f428183de61454261fe22e89974e14adb918b672414bb96c2f3c1a20e759f385e8326a00861cb962b357e9ff8d7a56685871da6c81ccd2839e10787f",
+      "json": {
+        "tx": {
+          "header": {
+            "id": 21,
+            "prevAlh": "2MvNr0EE9CgYPeYUVCYf4i6Jl04UrbkYtnJBS7lsLzw=",
+            "ts": 1763164800,
+            "nentries": 8,
+            "eH": "PUY9VS3Vai4x7GOTVlQ/u5KoMC1CqVdEiVcpRzj7uf4=",
+            "blTxId": 20,
+            "blRoot": "ztkFAC8Gac5EreFizVZ7nJyb0zMVR8Ke9wZyQXuO4ho=",
+            "version": 1,
+            "metadata": {}
+          },
+          "entries": [
+            {
+              "key": "AlIuAAAAAQAAAAEAAAAAgIAAAAAAAAADgGMAAAAAAAAAAAAAAAAAAAAAAAAB",
+              "hValue": "lkt3omk6Pk1FVxrL6/ZskWpY37YIfN6C60n5Blp4V2c=",
+              "vLen": 38
+            },
+            {
+              "key": "AkNUTC5JTkRFWC4AAAABAAAABgAAAAA=",
+              "hValue": "qQ1FY8agrgQXqzEQ8bpoWSgzRllUd0IBsKaejEV9xq0=",
+              "vLen": 6
+            },
+            {
+              "key": "AkNUTC5DT0xVTU4uAAAAAQAAAAYAAAABVkFSQ0hBUg==",
+              "hValue": "IDd/rsBQC2LhvTzUKauqC/qqlqufLuIqvg+g/EGwybM=",
+              "vLen": 6
+            },
+            {
+              "key": "AkNUTC5DT0xVTU4uAAAAAQAAAAYAAAACSU5URUdFUg==",
+              "hValue": "O7lb5LD0lmTzRjzqlIP3MDctja8Ul1xj0+u1Ua0qKPs=",
+              "vLen": 6
+            },
+            {
+              "key": "AkNUTC5UQUJMRS4AAAABAAAABg==",
+              "hValue": "CJABo1Z5oz7z2wyjUNubmi8BNuDjJ1d7BLO5gSdHCWE=",
+              "vLen": 4
+            },
+            {
+              "key": "AlIuAAAAAQAAAAIAAAAAgGV1AAAAAAAAAAAAAoCAAAAAAAAACQ==",
+              "hValue": "qXgpoLjVJ//RAm4g+nf+OozaAxzFb3RMFne+RJpN/gI=",
+              "vLen": 46
+            },
+            {
+              "key": "AlIuAAAAAQAAAAMAAAAAgIAAAAAAAAAD",
+              "hValue": "LO/H7m0TFw6ASj8qOB6v5qNiz6E7UH+lY/Bu0RP3mw8=",
+              "vLen": 49
+            },
+            {
+              "key": "AlIuAAAAAQAAAAYAAAAAgGsxAAAAAAAAAAAAAg==",
+              "hValue": "vQhdXRii+58aX12AizhBnrXhq0i5QhB7nouyOjvtL2c=",
+              "vLen": 30
+            }
+          ]
+        },
+        "dualProof": {
+          "sourceTxHeader": {
+            "id": 1,
+            "prevAlh": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+            "ts": 1763164800,
+            "nentries": 5,
+            "eH": "+PC62R+RTwgG02BgZf/ofgKIKJlK2Tht/kmEMJ1L2TQ=",
+            "blRoot": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "version": 1
+          },
+          "targetTxHeader": {
+            "id": 21,
+            "prevAlh": "2MvNr0EE9CgYPeYUVCYf4i6Jl04UrbkYtnJBS7lsLzw=",
+            "ts": 1763164800,
+            "nentries": 8,
+            "eH": "PUY9VS3Vai4x7GOTVlQ/u5KoMC1CqVdEiVcpRzj7uf4=",
+            "blTxId": 20,
+            "blRoot": "ztkFAC8Gac5EreFizVZ7nJyb0zMVR8Ke9wZyQXuO4ho=",
+            "version": 1,
+            "metadata": {}
+          },
+          "inclusionProof": [
+            "n6ITjH+XR7t6SITszWmioVz9jtSjyW2T5GkRPqIemok=",
+            "AkdbZio0dPO2UU67V7++ojYwEwRAKs8VIc3akc+t4bk=",
+            "3cCZDFYA4jSaJjXTln8c/yxsBmB2YCL4n2CED9OVHTA=",
+            "je8jNKTXass/MnwZrh+QjABHNRC2nruvTtQgi5qlVTM=",
+            "EKRPHdqXA002KmJ2PUDKrLfZu3ZlPlDoFX24Ey5tMUg="
+          ],
+          "targetBlTxAlh": "2MvNr0EE9CgYPeYUVCYf4i6Jl04UrbkYtnJBS7lsLzw=",
+          "lastInclusionProof": [
+            "IY8/sJHhiA8ySpytSLxR8PyGRNL1jpWfjzqX5wDsltQ=",
+            "DHdIbhwKI/f6m/ZYwWLx2VCoJ+w2MUwe8Yhq0sed2fs=",
+            "1Ne8yb8auvkEu00qEgebcIDjX/Y1D4LtHIafCDX90O4="
+          ],
+          "linearProof": {
+            "sourceTxId": 20,
+            "TargetTxId": 21,
+            "terms": [
+              "2MvNr0EE9CgYPeYUVCYf4i6Jl04UrbkYtnJBS7lsLzw=",
+              "51nzhegyagCGHLlis1fp/416VmhYcdpsgczSg54QeH8="
+            ]
+          }
+        }
+      },
+      "verified_by": "store.VerifyDualProof"
+    }
+  ]
+}

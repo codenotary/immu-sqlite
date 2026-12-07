@@ -1,0 +1,43 @@
+{
+  "name": "immu-sqlite",
+  "version": "0.1.0",
+  "description": "SQLite extension that makes selected tables tamper-evident, with immudb-compatible proofs. Prebuilt binaries, a loader and immu-monitor.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs",
+    "./monitor": "./monitor.mjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "immu-monitor": "monitor/immu-monitor.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "monitor.mjs",
+    "monitor/",
+    "prebuilds/",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codenotary/immu-sqlite.git",
+    "directory": "bindings/node"
+  },
+  "homepage": "https://github.com/codenotary/immu-sqlite#readme",
+  "bugs": "https://github.com/codenotary/immu-sqlite/issues",
+  "keywords": [
+    "sqlite",
+    "sqlite-extension",
+    "tamper-evident",
+    "immudb",
+    "merkle-tree",
+    "audit",
+    "ledger",
+    "verifiable"
+  ]
+}

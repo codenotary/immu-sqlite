@@ -1,0 +1,42 @@
+== enable (immu-sql, loadable extension, on the br-created file)
+immu_init|1
+enable issues|1
+enable dependencies|2
+enable labels|3
+enable comments|4
+enable events|5
+== br workflow
+ok       rc=0  head   5 -> 6   ledgered-commits=1  br q Ledger the tracker -p 1
+ok       rc=0  head   6 -> 7   ledgered-commits=1  br create Blocked follow-up -p 2 -t feature -d needs the ledger first
+ok       rc=0  head   7 -> 8   ledgered-commits=1  br create Epic parent -t epic -p 1
+         ids: A=e2e4-55d B=e2e4-y8n E=e2e4-0rh
+ok       rc=0  head   8 -> 9   ledgered-commits=1  br create Child of epic --parent e2e4-0rh
+ok       rc=0  head   9 -> 10  ledgered-commits=1  br dep add e2e4-y8n e2e4-55d
+ok       rc=0  head  10 -> 11  ledgered-commits=1  br label add e2e4-55d ledger
+ok       rc=0  head  11 -> 12  ledgered-commits=1  br label add e2e4-55d trial
+ok       rc=0  head  12 -> 13  ledgered-commits=1  br comments add e2e4-55d Starting on this.
+ok       rc=0  head  13 -> 14  ledgered-commits=1  br update e2e4-55d --status in_progress --assignee trial
+ok       rc=0  head  14 -> 15  ledgered-commits=1  br update e2e4-y8n --priority 0 --title Blocked follow-up (renamed)
+ok       rc=0  head  15 -> 16  ledgered-commits=1  br label remove e2e4-55d trial
+ok       rc=0  head  16 -> 17  ledgered-commits=1  br defer e2e4-y8n --until 2026-12-01
+ok       rc=0  head  17 -> 18  ledgered-commits=1  br undefer e2e4-y8n
+ok       rc=0  head  18 -> 19  ledgered-commits=1  br close e2e4-55d --reason done
+ok       rc=0  head  19 -> 20  ledgered-commits=1  br reopen e2e4-55d
+ok       rc=0  head  20 -> 21  ledgered-commits=1  br close e2e4-55d --reason done again
+ok       rc=0  head  21 -> 22  ledgered-commits=1  br dep remove e2e4-y8n e2e4-55d
+ok       rc=0  head  22 -> 23  ledgered-commits=1  br delete e2e4-y8n --reason no longer needed --force
+ok       rc=0  head  23 -> 23  ledgered-commits=0  br sync --flush-only
+ok       rc=0  head  23 -> 23  ledgered-commits=0  br list
+ok       rc=0  head  23 -> 23  ledgered-commits=0  br ready
+ok       rc=0  head  23 -> 23  ledgered-commits=0  br show e2e4-55d
+ok       rc=0  head  23 -> 23  ledgered-commits=0  br blocked
+ok       rc=0  head  23 -> 23  ledgered-commits=0  br stats
+ok       rc=0  head  23 -> 23  ledgered-commits=0  br search ledger
+ok       rc=0  head  23 -> 23  ledgered-commits=0  br doctor
+== checks
+immu_audit rows|0
+immu_check rows|0
+ok
+head|23|tx rows|23
+commands: 26, contract mismatches: 0
+commit log (pid, command, tables) is in <scratch>/beads-trial/../e2e4/txlog.tsv

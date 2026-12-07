@@ -1,0 +1,15 @@
+R1 sqlite engine=sqlite n=6000 user=0.38s cpu_total=1.65s wall=15.80s ckpt: 3 runs cpu=0.14s frames=0 ALL             6000     247.1     12.85                25.0                16.97      0.00 
+R1 base engine=immu n=6000 user=1.78s cpu_total=4.45s wall=23.97s ckpt: 3 runs cpu=0.37s frames=0 ALL             6000     672.0     37.53               176.7                69.17     16.87 
+R1 v2 engine=immu n=6000 user=1.50s cpu_total=4.04s wall=25.97s ckpt: 3 runs cpu=0.36s frames=0 ALL             6000     606.5     36.75               129.1                38.54      0.00 
+R1 v3 engine=immu n=6000 user=1.39s cpu_total=3.54s wall=14.38s ckpt: 3 runs cpu=0.35s frames=0 ALL             6000     524.6     35.11               129.1                38.54      0.00 
+R1 v4 engine=immu n=6000 user=1.24s cpu_total=3.07s wall=19.23s ckpt: 3 runs cpu=0.30s frames=0 ALL             6000     455.3     21.99               129.1                38.54      0.00 
+R2 sqlite engine=sqlite n=6000 user=0.39s cpu_total=1.64s wall=17.77s ckpt: 3 runs cpu=0.15s frames=0 ALL             6000     243.1     12.85                25.0                16.97      0.00 
+R2 base engine=immu n=6000 user=1.70s cpu_total=4.07s wall=16.78s ckpt: 3 runs cpu=0.36s frames=0 ALL             6000     611.1     37.53               176.7                69.17     16.87 
+R2 v2 engine=immu n=6000 user=1.47s cpu_total=4.36s wall=17.32s ckpt: 3 runs cpu=0.42s frames=0 ALL             6000     648.4     36.75               129.1                38.54      0.00 
+R2 v3 engine=immu n=6000 user=1.45s cpu_total=3.96s wall=21.53s ckpt: 3 runs cpu=0.38s frames=0 ALL             6000     589.3     35.11               129.1                38.54      0.00 
+R2 v4 engine=immu n=6000 user=1.20s cpu_total=2.94s wall=15.36s ckpt: 3 runs cpu=0.34s frames=0 ALL             6000     427.7     21.99               129.1                38.54      0.00 
+R3 sqlite engine=sqlite n=6000 user=0.38s cpu_total=1.63s wall=13.39s ckpt: 3 runs cpu=0.16s frames=0 ALL             6000     240.8     12.85                25.0                16.97      0.00 
+R3 base engine=immu n=6000 user=1.69s cpu_total=4.30s wall=23.99s ckpt: 3 runs cpu=0.36s frames=0 ALL             6000     648.0     37.53               176.7                69.17     16.87 
+R3 v2 engine=immu n=6000 user=1.41s cpu_total=3.72s wall=17.89s ckpt: 3 runs cpu=0.35s frames=0 ALL             6000     554.0     36.75               129.1                38.54      0.00 
+R3 v3 engine=immu n=6000 user=1.50s cpu_total=4.23s wall=26.18s ckpt: 3 runs cpu=0.38s frames=0 ALL             6000     634.4     35.11               129.1                38.54      0.00 
+R3 v4 engine=immu n=6000 user=1.19s cpu_total=2.96s wall=12.49s ckpt: 3 runs cpu=0.35s frames=0 ALL             6000     427.4     21.99               129.1                38.54      0.00 

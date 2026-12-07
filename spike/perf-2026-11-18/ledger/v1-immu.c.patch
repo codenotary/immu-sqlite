@@ -1,0 +1,11 @@
+--- src/immu.c	2026-11-16 13:33:07
++++ build/perf-research/ledger/v1/immu.c	2026-11-18 21:22:33
+@@ -842,7 +842,7 @@
+   if (done) return SQLITE_OK;
+   /* One pass, touching only entries whose position changes (none when the
+      rows were written in key order). */
+-  rc = exec_args(cs,
++  rc = SQLITE_OK; if (0) rc = exec_args(cs,
+                  "UPDATE main._immu_entries SET idx = r.pos FROM"
+                  " (SELECT key AS k, row_number() OVER (ORDER BY key) - 1 AS pos"
+                  "  FROM main._immu_entries WHERE tx_id = CAST(?1 AS INTEGER)) AS r"

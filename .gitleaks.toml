@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Test vectors hold hashes and catalog keys; the signing key is a test key.
+[extend]
+useDefault = true
+
+[allowlist]
+paths = ['''^tests/vectors/''', '''^spike/vectors/test-signing-key\.pem$''']

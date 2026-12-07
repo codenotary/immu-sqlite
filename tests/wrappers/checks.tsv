@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Checks run after scenario.sql, each on a fresh connection to the same file.
+# Format: conn<TAB>expect<TAB>sql. conn "ext" loads the extension and runs
+# connect.sql first; "plain" does not load it. expect is "error:<substring>":
+# the sql must fail and the error message must contain the substring. None
+# of them may change the file: a check that creates a view or trigger does so
+# inside BEGIN, and the failing statement leaves that transaction open, so
+# closing the connection rolls it back. (TEMP objects would not do: SQLite
+# trusts the temp schema, so DIRECTONLY does not apply there.)
+ext	error:UNIQUE constraint failed	INSERT INTO orders VALUES (1, 'dup', 0.0)
+ext	error:synchronous = FULL	PRAGMA synchronous = NORMAL; INSERT INTO orders VALUES (10, 'sync', 1.0)
+plain	error:no such function: immu_record	INSERT INTO orders VALUES (11, 'plain', 1.0)
+ext	error:primary key change not supported	UPDATE orders SET id = 99 WHERE id = 1
+ext	error:immutable	UPDATE _immu_entries SET value = x'00'
+ext	error:unsafe use of immu_state()	BEGIN; CREATE VIEW pub AS SELECT immu_state() AS s; SELECT * FROM pub
+ext	error:unsafe use of immu_enable()	BEGIN; CREATE TRIGGER adm AFTER INSERT ON orders BEGIN SELECT immu_enable('orders'); END; INSERT INTO orders VALUES (12, 'trig', 1.0)
+ext	error:does not verify	SELECT immu_attach_signature(immu_state('unsigned'), zeroblob(70), x'0400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000')
+ext	error:already initialised as 'wrappers'	SELECT immu_init('other')

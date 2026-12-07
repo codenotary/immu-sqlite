@@ -1,0 +1,5 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- Run on every connection right after the extension is loaded. Empty since
+-- P6: loading the extension sets PRAGMA synchronous = FULL (unless EXTRA)
+-- and recursive_triggers = ON itself; the wrappers prove that by running
+-- the scenario in WAL mode without setting either.

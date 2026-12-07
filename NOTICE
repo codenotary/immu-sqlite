@@ -1,0 +1,36 @@
+immu-sqlite
+Licensed under the GNU Affero General Public License, version 3 only (see LICENSE), except as noted below.
+
+immu-sqlite implements immudb's transaction, proof and wire formats. It
+contains no immudb code; the formats are pinned by test vectors generated
+with immudb (BUSL-1.1), which only the test and spike programs under tests/,
+spike/ and bench/ import. Nothing built from src/ or ship/ links immudb.
+
+This product includes micro-ecc, licensed under the BSD 2-Clause License
+(src/vendor/micro-ecc/):
+  upstream  https://github.com/kmackay/micro-ecc
+  version   v1.2, commit 541b3a78026420a3e369c4c9281c396b5e531113
+  tarball   https://github.com/kmackay/micro-ecc/archive/refs/tags/v1.2.tar.gz
+  sha256    52b694f3320a5f8354c09cc3e1aea0af977bc98f343f128ca184160bb5e2f21e
+
+Copyright (c) 2014, Kenneth MacKay
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+ * Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

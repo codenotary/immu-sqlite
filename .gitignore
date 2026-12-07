@@ -1,0 +1,46 @@
+# Build outputs: everything generated goes to build/ (the amalgamation and
+# release tarball in build/dist/, wrapper binaries in build/wrappers/,
+# benchmark results in build/bench-*/). Nothing generated is committed.
+/build/
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.test
+
+# The shipper binary when built in place with go build
+/ship/cmd/immu-ship/immu-ship
+
+# Spike runtime data
+spike/**/data/
+spike/**/bin/
+
+# Language tooling, should a wrapper be built outside build/
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+node_modules/
+tests/wrappers/rust/target/
+
+# SQLite side files of scratch databases
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+
+# Editors and OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Local Claude Code settings (shared settings would go in .claude/settings.json)
+.claude/settings.local.json
+
+# Local preview launch settings (machine-specific paths)
+.claude/launch.json

@@ -1,0 +1,1 @@
+main tx_neworder tx_payment tx_delivery tx_stocklevel tx_orderstatus sqlite3_exec sqlite3VdbeHalt sqlite3PagerCommitPhaseOne sqlite3WalFrames sqlite3PagerSync sqlite3_wal_checkpoint_v2 fn_record check_settings record_change put_entry ensure_tx tx_finalize tx_compute_ex tree_append tree_root immu_sha256 row_stmt pread pwrite fsync getrusage stat sqlite3VdbeExec stmt_counts

@@ -1,0 +1,178 @@
+--- src/immu_index.c	2026-11-15 21:01:05
++++ build/perf-research/index/src/immu_index.c	2026-11-18 21:33:51
+@@ -60,13 +60,19 @@
+ static void pb_len(buf *b, int field, const void *p, size_t n);
+ static void pb_bytes(buf *b, int field, const void *p, size_t n);
+ 
++/* perf-research counters: 0 flushes, 1 keys flushed, 2 chunk reads, 3 node inserts, 4 node updates, 5 hashes, 6 write stmts, 7 queued */
++long long immu_idx_stat[8];
+ #define IDX_MAX_DEPTH 256
+ #ifndef IDX_CHUNK
+ #define IDX_CHUNK 4 /* levels per storage chunk, 1..7 (pos must fit a byte) */
+ #endif
+ #define IDX_SLOTS (1 << (IDX_CHUNK + 1))                  /* pos 1..IDX_SLOTS-1 */
+ #define IDX_MAX_G ((IDX_MAX_DEPTH - 1) / IDX_CHUNK)         /* chunk of depth 256 */
++#ifdef IDX_PREORDER
++#define IDX_KEY_MAX (2 + IDX_MAX_G)   /* longest path: one byte per nibble, 0x00, pos */
++#else
+ #define IDX_KEY_MAX (2 + (IDX_MAX_G * IDX_CHUNK + 7) / 8)   /* longest path */
++#endif
+ #define IDX_QUEUE_MAX 65536 /* queued changes before an automatic flush */
+ 
+ typedef struct {
+@@ -82,6 +88,22 @@
+ /* Storage key of the node at depth on k's path (with flip, of its sibling;
+    depth >= 1). Returns its length; the chunk is the first length-1 bytes. */
+ static int idx_key(const uint8_t k[IMMU_HASH_SIZE], int depth, int flip, uint8_t p[IDX_KEY_MAX]) {
++#ifdef IDX_PREORDER
++  { /* chunk g's prefix, IDX_CHUNK bits per byte (+1), then 0, then pos: a chunk's
++       descendants follow it in key order (pre-order) */
++    int g = idx_gof(depth), pb = g * IDX_CHUNK, pos = 1, i, j;
++    for (j = 0; j < g; j++) {
++      int v = 0;
++      for (i = 0; i < IDX_CHUNK; i++) v = (v << 1) | idx_bit(k, j * IDX_CHUNK + i);
++      p[j] = (uint8_t)(v + 1);
++    }
++    p[g] = 0;
++    for (i = pb; i < depth; i++) pos = (pos << 1) | idx_bit(k, i);
++    if (flip) pos ^= 1;
++    p[g + 1] = (uint8_t)pos;
++    return g + 2;
++  }
++#endif
+   int g = idx_gof(depth), pb = g * IDX_CHUNK, n = (pb + 7) / 8, pos = 1, i;
+   p[0] = (uint8_t)g;
+   if (n) {
+@@ -137,6 +159,7 @@
+   return SQLITE_OK;
+ }
+ 
++#ifndef IDX_CROW
+ /* Node at (depth, prefix of k), optionally its sibling. SQLITE_ROW with *n,
+    SQLITE_DONE if absent, or an error. */
+ static int idx_get(immu_conn *cs, const uint8_t k[IMMU_HASH_SIZE], int depth, int flip, idx_node *n) {
+@@ -151,6 +174,10 @@
+   stmt_put(cs, st);
+   return rc;
+ }
++
++#else
++static int idx_get(immu_conn *cs, const uint8_t k[IMMU_HASH_SIZE], int depth, int flip, idx_node *n);
++#endif
+ 
+ /* Hash at (depth, sibling of k's prefix), empty when absent. */
+ static int idx_sibling(immu_conn *cs, const uint8_t k[IMMU_HASH_SIZE], int depth, uint8_t out[IMMU_HASH_SIZE]) {
+@@ -179,6 +206,8 @@
+   int valid, blen;
+   uint8_t base[IDX_KEY_MAX];
+   idx_slot s[IDX_SLOTS];
++  int dirty, stored, g; /* IDX_CROW */
++  sqlite3_int64 id;
+ } idx_chunk;
+ 
+ /* A node write waiting in the buffer (idx_wflush). */
+@@ -214,6 +243,7 @@
+   return cs->idx;
+ }
+ 
++#ifndef IDX_CROW
+ /* Existing node at (depth, prefix of k), read through the flush's chunk
+    cache: one query per chunk. out->have = 0 if absent. */
+ static int idx_load(immu_conn *cs, struct idx_state *x, const uint8_t k[IMMU_HASH_SIZE], int depth, idx_slot *out) {
+@@ -228,6 +258,7 @@
+     memcpy(hi, p, (size_t)pl);
+     p[pl - 1] = 0;
+     hi[pl - 1] = 0xff;
++    immu_idx_stat[2]++;
+     rc = stmt_get(cs, "SELECT path, hash, key_hash, leaf_value FROM main._immu_index WHERE path BETWEEN ?1 AND ?2", &st);
+     if (rc != SQLITE_OK) return rc;
+     sqlite3_bind_blob(st, 1, p, pl, SQLITE_STATIC);
+@@ -296,6 +327,7 @@
+       for (j = 0; j < n; i++)
+         if (x->w[i].exists == pass) rows[j++] = &x->w[i];
+       sql = pass ? idx_upd1 : n == 64 ? idx_ins64 : n == 16 ? idx_ins16 : n == 4 ? idx_ins4 : idx_ins1;
++      immu_idx_stat[6]++; immu_idx_stat[pass ? 4 : 3] += n;
+       rc = stmt_get(cs, sql, &st);
+       if (rc != SQLITE_OK) break;
+       for (j = 0; j < n; j++) {
+@@ -340,6 +372,10 @@
+   }
+   return SQLITE_OK;
+ }
++
++#else
++#include "crow.inc"
++#endif
+ 
+ /* First index in a[0..n) whose key has bit d set (keys sorted). */
+ static sqlite3_int64 idx_split(const idx_kv *a, sqlite3_int64 n, int d) {
+@@ -368,6 +404,7 @@
+       memcpy(out, extra->hash, IMMU_HASH_SIZE);
+       return idx_put(cs, x, extra->kh, d, out, extra->kh, extra->lv, top_exists);
+     }
++    immu_idx_stat[5]++;
+     immu_index_leaf_hash(a->k, a->lv, out);
+     return idx_put(cs, x, a->k, d, out, a->k, a->lv, top_exists);
+   }
+@@ -385,6 +422,7 @@
+     else memcpy(rh, zero, IMMU_HASH_SIZE);
+   }
+   if (rc != SQLITE_OK) return rc;
++  immu_idx_stat[5]++;
+   immu_index_node_hash(lh, rh, out);
+   return idx_put(cs, x, n ? a->k : extra->kh, d, out, 0, 0, top_exists);
+ }
+@@ -425,6 +463,7 @@
+     else memset(h, 0, IMMU_HASH_SIZE);
+     if (rc != SQLITE_OK) return rc;
+   }
++  immu_idx_stat[5]++;
+   immu_index_node_hash(lh, rh, out);
+   if (!memcmp(out, ex->n.hash, IMMU_HASH_SIZE)) return SQLITE_OK; /* unchanged (same values again) */
+   return idx_put(cs, x, a->k, d, out, 0, 0, 1);
+@@ -447,6 +486,7 @@
+   if (!x || !x->nq) return SQLITE_OK;
+   n = x->nq;
+   x->nq = 0;
++  immu_idx_stat[0]++;
+   if (n > 1) { /* sort by key, keep the last change of each key */
+     qsort(x->q, (size_t)n, sizeof *x->q, idx_kv_cmp);
+     for (i = 0, j = 0; i < n; i++) {
+@@ -456,6 +496,7 @@
+     }
+     n = j;
+   }
++  immu_idx_stat[1] += n;
+   for (g = 0; g <= IDX_MAX_G; g++) x->chunk[g].valid = 0;
+   x->nw = 0;
+   rc = idx_load(cs, x, x->q[0].k, 0, &ex);
+@@ -479,16 +520,29 @@
+   memcpy(x->q[x->nq].k, k, IMMU_HASH_SIZE);
+   memcpy(x->q[x->nq].lv, lv, IMMU_HASH_SIZE);
+   x->q[x->nq].seq = x->seq++;
++  immu_idx_stat[7]++;
+   x->nq++;
+   return SQLITE_OK;
+ }
+ 
++#ifdef IMMU_PR_FLUSH
++/* perf-research prototype: defer the tree to an explicit flush before COMMIT
++   (single connection only; no savepoint handling). */
++int immu_pr_defer = 0;
++static immu_conn *pr_cs;
++int immu_pr_flush(sqlite3 *db) { (void)db; return pr_cs ? index_flush(pr_cs) : SQLITE_OK; }
++void immu_pr_drop(void) { if (pr_cs && pr_cs->idx) pr_cs->idx->nq = 0; }
++#endif
+ /* Set key K (= sha256(immudb key)) to leaf value lv: applied at once unless
+    a batch is open (then at index_batch_end, or when the queue is full). */
+ static int index_set(immu_conn *cs, const uint8_t k[IMMU_HASH_SIZE], const uint8_t lv[IMMU_HASH_SIZE]) {
+   int rc;
+   if (!cs) return SQLITE_MISUSE;
+   rc = index_queue(cs, k, lv);
++#ifdef IMMU_PR_FLUSH
++  pr_cs = cs;
++  if (rc == SQLITE_OK && immu_pr_defer && cs->idx->nq < IDX_QUEUE_MAX) return rc;
++#endif
+   if (rc == SQLITE_OK && (!cs->idx->batch || cs->idx->nq >= IDX_QUEUE_MAX)) rc = index_flush(cs);
+   return rc;
+ }

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# table	mode	options (JSON; '-' = none). br stores DATETIME as RFC 3339 text.
+issues	versioned	{"max_len":{"id":64},"column_types":{"created_at":"VARCHAR","updated_at":"VARCHAR","closed_at":"VARCHAR","due_at":"VARCHAR","defer_until":"VARCHAR","deleted_at":"VARCHAR","compacted_at":"VARCHAR"}}
+dependencies	versioned	{"max_len":{"issue_id":64,"depends_on_id":64,"type":32},"column_types":{"created_at":"VARCHAR"}}
+labels	versioned	{"max_len":{"issue_id":64,"label":128}}
+comments	versioned	{"column_types":{"created_at":"VARCHAR"}}
+events	versioned	{"column_types":{"created_at":"VARCHAR"}}

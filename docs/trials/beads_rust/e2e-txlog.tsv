@@ -1,0 +1,44 @@
+q Ledger the tracker -p 1	metadata
+q Ledger the tracker -p 1	capacity_occupancy,dirty_issues,events,issues
+q Ledger the tracker -p 1	dirty_issues,export_hashes,metadata
+create Blocked follow-up -p 2 -t feature -d needs the ledger first	capacity_occupancy,dirty_issues,events,issues
+create Blocked follow-up -p 2 -t feature -d needs the ledger first	dirty_issues,export_hashes,metadata
+create Epic parent -t epic -p 1	capacity_occupancy,dirty_issues,events,issues
+create Epic parent -t epic -p 1	dirty_issues,export_hashes,metadata
+create Child of epic --parent e2e4-0rh	blocked_issues_cache,capacity_occupancy,child_counters,dependencies,dirty_issues,events,issues,metadata
+create Child of epic --parent e2e4-0rh	dirty_issues,export_hashes,metadata
+dep add e2e4-y8n e2e4-55d	dependencies,dirty_issues,events,issues,metadata
+dep add e2e4-y8n e2e4-55d	blocked_issues_cache,metadata
+dep add e2e4-y8n e2e4-55d	dirty_issues,metadata
+label add e2e4-55d ledger	dirty_issues,events,issues,labels
+label add e2e4-55d ledger	dirty_issues,metadata
+label add e2e4-55d trial	dirty_issues,events,issues,labels
+label add e2e4-55d trial	dirty_issues,metadata
+comments add e2e4-55d Starting on this.	comments,dirty_issues,events,issues
+comments add e2e4-55d Starting on this.	dirty_issues,metadata
+update e2e4-55d --status in_progress --assignee trial	capacity_occupancy,dirty_issues,events,issues,metadata
+update e2e4-55d --status in_progress --assignee trial	blocked_issues_cache,metadata
+update e2e4-55d --status in_progress --assignee trial	dirty_issues,export_hashes,metadata
+update e2e4-y8n --priority 0 --title Blocked follow-up (renamed)	dirty_issues,events,issues
+update e2e4-y8n --priority 0 --title Blocked follow-up (renamed)	dirty_issues,export_hashes,metadata
+label remove e2e4-55d trial	dirty_issues,events,issues,labels
+label remove e2e4-55d trial	dirty_issues,metadata
+defer e2e4-y8n --until 2026-12-01	capacity_occupancy,dirty_issues,events,issues,metadata
+defer e2e4-y8n --until 2026-12-01	blocked_issues_cache,metadata
+defer e2e4-y8n --until 2026-12-01	dirty_issues,export_hashes,metadata
+undefer e2e4-y8n	capacity_occupancy,dirty_issues,events,issues,metadata
+undefer e2e4-y8n	blocked_issues_cache,metadata
+undefer e2e4-y8n	dirty_issues,export_hashes,metadata
+close e2e4-55d --reason done	blocked_issues_cache,capacity_occupancy,dirty_issues,events,issues,metadata
+close e2e4-55d --reason done	dirty_issues,export_hashes,metadata
+reopen e2e4-55d	capacity_occupancy,dirty_issues,events,issues,metadata
+reopen e2e4-55d	blocked_issues_cache,metadata
+reopen e2e4-55d	dirty_issues,export_hashes,metadata
+close e2e4-55d --reason done again	blocked_issues_cache,capacity_occupancy,dirty_issues,events,issues,metadata
+close e2e4-55d --reason done again	dirty_issues,export_hashes,metadata
+dep remove e2e4-y8n e2e4-55d	dependencies,dirty_issues,events,issues,metadata
+dep remove e2e4-y8n e2e4-55d	blocked_issues_cache,metadata
+dep remove e2e4-y8n e2e4-55d	dirty_issues,metadata
+delete e2e4-y8n --reason no longer needed --force	capacity_occupancy,dirty_issues,events,issues,metadata
+delete e2e4-y8n --reason no longer needed --force	blocked_issues_cache,metadata
+delete e2e4-y8n --reason no longer needed --force	dirty_issues,export_hashes,metadata

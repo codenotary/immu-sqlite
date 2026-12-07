@@ -1,0 +1,4 @@
+{"engine": "immu", "warehouses": 4, "pagesize": 8192, "load_s": 40.3, "db_mib": 1211}
+{"engine": "immu", "warehouses": 4, "pagesize": 16384, "load_s": 40.7, "db_mib": 1209}
+{"engine": "immu-idx", "warehouses": 4, "pagesize": 16384, "load_s": 261.3, "db_mib": 1604}
+{"engine": "sqlite", "warehouses": 4, "pagesize": 16384, "load_s": 13.1, "db_mib": 300}

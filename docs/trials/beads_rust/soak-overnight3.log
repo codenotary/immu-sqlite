@@ -1,0 +1,43 @@
+20:10:10 periodic(approx) head=18474 expected=18474 audit_rows=0 check_rows=0 integrity=ok issues=7036
+20:20:11 periodic(approx) head=36570 expected=36571 audit_rows=0 check_rows=0 integrity=ok issues=13789
+20:30:12 periodic(approx) head=52541 expected=52542 audit_rows=0 check_rows=0 integrity=ok issues=19779
+20:40:14 periodic(approx) head=67509 expected=67513 audit_rows=0 check_rows=0 integrity=ok issues=25349
+20:50:16 periodic(approx) head=81989 expected=81992 audit_rows=0 check_rows=0 integrity=ok issues=30696
+21:00:18 periodic(approx) head=95920 expected=95925 audit_rows=0 check_rows=0 integrity=ok issues=35839
+21:10:20 periodic(approx) head=109284 expected=109287 audit_rows=0 check_rows=0 integrity=ok issues=40769
+21:20:23 periodic(approx) head=122143 expected=122145 audit_rows=0 check_rows=0 integrity=ok issues=45536
+21:30:26 periodic(approx) head=134559 expected=134564 audit_rows=0 check_rows=0 integrity=ok issues=50201
+21:40:29 periodic(approx) head=146409 expected=146412 audit_rows=0 check_rows=0 integrity=ok issues=54589
+21:50:32 periodic(approx) head=157968 expected=157973 audit_rows=0 check_rows=0 integrity=ok issues=58825
+22:00:36 periodic(approx) head=169279 expected=169282 audit_rows=0 check_rows=0 integrity=ok issues=63064
+22:10:40 periodic(approx) head=179423 expected=179426 audit_rows=0 check_rows=0 integrity=ok issues=66761
+22:20:45 periodic(approx) head=188435 expected=188438 audit_rows=0 check_rows=0 integrity=ok issues=70095
+22:30:49 periodic(approx) head=197393 expected=197395 audit_rows=0 check_rows=0 integrity=ok issues=73475
+22:40:54 periodic(approx) head=205553 expected=205556 audit_rows=0 check_rows=0 integrity=ok issues=76575
+22:50:59 periodic(approx) head=215194 expected=215201 audit_rows=0 check_rows=0 integrity=ok issues=80156
+23:01:04 periodic(approx) head=224900 expected=224904 audit_rows=0 check_rows=0 integrity=ok issues=83810
+23:11:09 periodic(approx) head=234372 expected=234376 audit_rows=0 check_rows=0 integrity=ok issues=87426
+23:21:15 periodic(approx) head=243456 expected=243458 audit_rows=0 check_rows=0 integrity=ok issues=90817
+23:31:21 periodic(approx) head=252482 expected=252487 audit_rows=0 check_rows=0 integrity=ok issues=94155
+23:41:27 periodic(approx) head=261322 expected=261326 audit_rows=0 check_rows=0 integrity=ok issues=97497
+23:51:33 periodic(approx) head=270042 expected=270050 audit_rows=0 check_rows=0 integrity=ok issues=100811
+00:01:39 periodic(approx) head=278550 expected=278555 audit_rows=0 check_rows=0 integrity=ok issues=103925
+00:11:45 periodic(approx) head=287024 expected=287028 audit_rows=0 check_rows=0 integrity=ok issues=107073
+00:21:52 periodic(approx) head=295257 expected=295260 audit_rows=0 check_rows=0 integrity=ok issues=110137
+00:31:59 periodic(approx) head=303356 expected=303363 audit_rows=0 check_rows=0 integrity=ok issues=113198
+00:42:06 periodic(approx) head=311331 expected=311336 audit_rows=0 check_rows=0 integrity=ok issues=116123
+00:52:14 periodic(approx) head=319167 expected=319172 audit_rows=0 check_rows=0 integrity=ok issues=119028
+01:02:22 periodic(approx) head=326976 expected=326979 audit_rows=0 check_rows=0 integrity=ok issues=121882
+01:12:29 periodic(approx) head=334612 expected=334615 audit_rows=0 check_rows=0 integrity=ok issues=124802
+01:22:37 periodic(approx) head=342170 expected=342175 audit_rows=0 check_rows=0 integrity=ok issues=127718
+01:32:46 periodic(approx) head=349407 expected=349411 audit_rows=0 check_rows=0 integrity=ok issues=130435
+01:42:54 periodic(approx) head=355456 expected=355459 audit_rows=0 check_rows=0 integrity=ok issues=132672
+01:53:03 periodic(approx) head=360859 expected=360862 audit_rows=0 check_rows=0 integrity=ok issues=134686
+writer 4: ops=90597 ok=85015 busy=2694 other=2888
+writer 5: ops=90694 ok=84931 busy=2796 other=2967
+writer 3: ops=90608 ok=84961 busy=2674 other=2973
+writer 1: ops=90628 ok=84933 busy=2763 other=2932
+writer 2: ops=90609 ok=85069 busy=2693 other=2847
+writer 6: ops=90568 ok=84790 busy=2804 other=2974
+02:03:12 periodic(approx) head=364224 expected=364224 audit_rows=0 check_rows=0 integrity=ok issues=135967
+02:03:20 final head=364224 expected=364224 audit_rows=0 check_rows=0 integrity=ok issues=135967

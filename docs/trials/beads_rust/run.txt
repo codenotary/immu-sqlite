@@ -1,0 +1,59 @@
+sqlite_version=3.46.0
+immu_version={"version":"0.1.0","format":1,"sqlite":"3.46.0","sha256":"armv8-sha2","form":"amalgamation"}
+journal_mode=wal
+immu_init('beads') = 1
+
+== probe: immu_enable(table) with no options (17 tables)
+REFUSE blocked_issues_cache: immu: enable blocked_issues_cache: key column issue_id: a TEXT key needs its maximum length, for example SELECT immu_enable('blocked_issues_cache', 'versioned', '{"max_len": {"issue_id": 64}}'); column blocked_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE capacity_exemption_history: immu: enable capacity_exemption_history: column expires_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}'); column recorded_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE capacity_exemptions: immu: enable capacity_exemptions: key column issue_id: a TEXT key needs its maximum length, for example SELECT immu_enable('capacity_exemptions', 'versioned', '{"max_len": {"issue_id": 64}}'); key column capacity_kind: a TEXT key needs its maximum length, for example SELECT immu_enable('capacity_exemptions', 'versioned', '{"max_len": {"capacity_kind": 64}}'); key column capacity_name: a TEXT key needs its maximum length, for example SELECT immu_enable('capacity_exemptions', 'versioned', '{"max_len": {"capacity_name": 64}}'); column granted_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}'); column expires_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}'); column ended_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE capacity_occupancy: immu: enable capacity_occupancy: key column issue_id: a TEXT key needs its maximum length, for example SELECT immu_enable('capacity_occupancy', 'versioned', '{"max_len": {"issue_id": 64}}'); column recorded_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE child_counters: immu: enable child_counters: key column parent_id: a TEXT key needs its maximum length, for example SELECT immu_enable('child_counters', 'versioned', '{"max_len": {"parent_id": 64}}')
+REFUSE close_metadata: immu: enable close_metadata: key column issue_id: a TEXT key needs its maximum length, for example SELECT immu_enable('close_metadata', 'versioned', '{"max_len": {"issue_id": 64}}'); column recorded_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE comments: immu: enable comments: column created_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE config: immu: enable config: no declared PRIMARY KEY (add a PRIMARY KEY; recreate the table)
+REFUSE dependencies: immu: enable dependencies: key column issue_id: a TEXT key needs its maximum length, for example SELECT immu_enable('dependencies', 'versioned', '{"max_len": {"issue_id": 64}}'); key column depends_on_id: a TEXT key needs its maximum length, for example SELECT immu_enable('dependencies', 'versioned', '{"max_len": {"depends_on_id": 64}}'); key column type: a TEXT key needs its maximum length, for example SELECT immu_enable('dependencies', 'versioned', '{"max_len": {"type": 64}}'); column created_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE dirty_issues: immu: enable dirty_issues: key column issue_id: a TEXT key needs its maximum length, for example SELECT immu_enable('dirty_issues', 'versioned', '{"max_len": {"issue_id": 64}}'); column marked_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE events: immu: enable events: column created_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE export_hashes: immu: enable export_hashes: key column issue_id: a TEXT key needs its maximum length, for example SELECT immu_enable('export_hashes', 'versioned', '{"max_len": {"issue_id": 64}}'); column exported_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE gate_result_history: immu: enable gate_result_history: column recorded_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE gate_results: immu: enable gate_results: key column issue_id: a TEXT key needs its maximum length, for example SELECT immu_enable('gate_results', 'versioned', '{"max_len": {"issue_id": 64}}'); key column gate: a TEXT key needs its maximum length, for example SELECT immu_enable('gate_results', 'versioned', '{"max_len": {"gate": 64}}'); key column provider: a TEXT key needs its maximum length, for example SELECT immu_enable('gate_results', 'versioned', '{"max_len": {"provider": 64}}'); column recorded_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE issues: immu: enable issues: key column id: a TEXT key needs its maximum length, for example SELECT immu_enable('issues', 'versioned', '{"max_len": {"id": 64}}'); column created_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}'); column updated_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}'); column closed_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}'); column due_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}'); column defer_until: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}'); column deleted_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}'); column compacted_at: type has no immudb mapping (name it in the options: '{"column_types": {"<column>": "VARCHAR"}}')
+REFUSE labels: immu: enable labels: key column issue_id: a TEXT key needs its maximum length, for example SELECT immu_enable('labels', 'versioned', '{"max_len": {"issue_id": 64}}'); key column label: a TEXT key needs its maximum length, for example SELECT immu_enable('labels', 'versioned', '{"max_len": {"label": 64}}')
+REFUSE metadata: immu: enable metadata: no declared PRIMARY KEY (add a PRIMARY KEY; recreate the table)
+
+== enable
+ENABLED issues (versioned, {"max_len":{"id":64},"column_types":{"created_at":"VARCHAR","updated_at":"VARCHAR","closed_at":"VARCHAR","due_at":"VARCHAR","defer_until":"VARCHAR","deleted_at":"VARCHAR","compacted_at":"VARCHAR"}}): table_id 1, head 0 -> 1
+ENABLED dependencies (versioned, {"max_len":{"issue_id":64,"depends_on_id":64,"type":32},"column_types":{"created_at":"VARCHAR"}}): table_id 2, head 1 -> 2
+ENABLED labels (versioned, {"max_len":{"issue_id":64,"label":128}}): table_id 3, head 2 -> 3
+ENABLED comments (versioned, {"column_types":{"created_at":"VARCHAR"}}): table_id 4, head 3 -> 4
+ENABLED events (versioned, {"column_types":{"created_at":"VARCHAR"}}): table_id 5, head 4 -> 5
+
+== workflow
+ok   create tr-1 (issues + events + dirty_issues): head 5 -> 6 (expected +1)
+ok   create tr-2: head 6 -> 7 (expected +1)
+ok   dependency tr-2 blocked by tr-1: head 7 -> 8 (expected +1)
+ok   label + comment: head 8 -> 9 (expected +1)
+ok   claim tr-1 (status in_progress, same row updated twice in one tx): head 9 -> 10 (expected +1)
+ok   rolled-back update leaves no ledger tx: head 10 -> 10 (expected +0)
+ok   write only to a table that is not ledgered (dirty_issues): head 10 -> 10 (expected +0)
+ok   savepoint rolled back inside a committed tx: head 10 -> 11 (expected +1)
+ok   close tr-1: head 11 -> 12 (expected +1)
+ok   br's label replace pattern (DELETE + INSERT of the same key): head 12 -> 13 (expected +1)
+ok   autocommit single statement: head 13 -> 14 (expected +1)
+ok   CHECK constraint failure (closed without closed_at) aborts, no ledger tx: head 14 -> 14 (expected +0) error: CHECK constraint failed: (status = 'closed' AND closed_at IS NOT NULL) OR
+            (status = 'tombstone') OR
+            (status NOT IN ('closed', 'tombstone') AND closed_at IS NULL)
+ok   issue id longer than max_len is refused by the extension: head 14 -> 14 (expected +0) error: immu: issues.id: text longer than the column's maximum length
+ok   column default CURRENT_TIMESTAMP (created_at omitted): head 14 -> 15 (expected +1)
+ok   delete tr-3 with foreign_keys ON: cascade fires child triggers: head 15 -> 16 (expected +1)
+
+== immu_audit
+immu_audit rows: 0
+
+== immu_check
+immu_check rows: 0
+
+PRAGMA integrity_check: ok
+final head 16 ; _immu_tx rows 16
+workflow blocks: 15 ok, 0 failed

@@ -1,0 +1,171 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner Pharmacy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">+</span>
+    <div><b>Corner Pharmacy</b><small>example app for immu-sqlite</small></div>
+  </div>
+  <div class="stores" aria-label="Where data is stored">
+    <span><i class="dot sqlite"></i>SQLite <em>shelf, counter</em></span>
+    <span><i class="dot immu"></i>immu-sqlite <em>prescriptions, dispensing</em></span>
+    <button id="howBtn" class="ghost howbtn">How it works</button>
+    <button id="dayBtn" class="daybtn">☀ Simulate a day</button>
+  </div>
+</header>
+
+<div class="split">
+  <!-- ======================= the real app ======================= -->
+  <main class="app">
+    <nav class="tabs" role="tablist" data-group="app">
+      <button role="tab" aria-selected="true" data-tab="rx">Prescriptions</button>
+      <button role="tab" data-tab="log">Dispensing log</button>
+      <button role="tab" data-tab="counter">Counter &amp; shelf</button>
+      <button role="tab" data-tab="inspect">Inspector</button>
+    </nav>
+    <div id="scene" hidden></div>
+
+    <section data-panel="rx">
+      <div class="where immu"><i class="dot immu"></i><div><b>immu-sqlite.</b> Prescriptions are ledgered:
+        every change is one immudb-format transaction in the same SQLite file, provable to an inspector.
+        Controlled drugs (<span class="tag cd">CD</span>) take the same path; their dispenses are the controlled-drug register.</div></div>
+      <div class="bar">
+        <label>Pharmacist <select id="pharmacist">
+          <option>A. Okafor</option><option>J. Lindqvist</option><option>M. Haddad</option></select></label>
+        <button class="ghost" id="newRxToggle">New prescription</button>
+      </div>
+      <form id="newRx" class="card form" hidden>
+        <label>Patient <input name="patient" required placeholder="Full name"></label>
+        <label>Prescriber <input name="prescriber" required value="Dr. R. Weiss"></label>
+        <label>Medicine <select name="product_id" id="rxProduct"></select></label>
+        <label class="s">Quantity <input name="qty" type="number" min="1" value="30"></label>
+        <label class="s">Fills <input name="fills" type="number" min="1" value="2"></label>
+        <button type="submit">Save prescription</button>
+      </form>
+      <div class="list" id="rxList"></div>
+    </section>
+
+    <section data-panel="log" hidden>
+      <div class="where immu"><i class="dot immu"></i><div><b>immu-sqlite, append-only.</b> A dispensing record can never be
+        changed or deleted. <b>Prove</b> fetches an inclusion proof and verifies it against the inspector's trusted state.</div></div>
+      <div class="list" id="logList"></div>
+    </section>
+
+    <section data-panel="counter" hidden>
+      <div class="where sqlite"><i class="dot sqlite"></i><div><b>Plain SQLite.</b> Stock levels and counter sales
+        change all day and need no proof, so they stay ordinary tables: no ledger, no overhead.
+        They still share the file and the transactions with the ledgered tables.</div></div>
+      <div class="bar"><span id="salesToday" class="muted"></span></div>
+      <div class="shelf" id="shelf"></div>
+    </section>
+
+    <section data-panel="inspect" hidden>
+      <div class="where immu"><i class="dot immu"></i><div><b>Inspector.</b> The inspector keeps one trusted state per ledger and
+        moves it forward with every proof (consistency proofs), as a long-lived client would.</div></div>
+      <div class="grid2">
+        <div class="card stat"><span class="label">Ledger (immu-sqlite, in app.db)</span>
+          <span class="num" id="ledgerTx">–</span><span class="note" id="ledgerTrust"></span></div>
+        <div class="card stat"><span class="label">Controlled-drug dispenses</span>
+          <span class="num" id="cdCount">–</span><span class="note">in the append-only dispensing log, each provable</span></div>
+      </div>
+      <div class="card">
+        <h3>Audit the whole file</h3>
+        <p class="muted">Recomputes every ledgered transaction and compares the tables with the ledger.</p>
+        <button id="audit">Run immu_audit</button> <span id="auditOut" class="result"></span>
+      </div>
+      <div class="card">
+        <h3>What goes where, and why</h3>
+        <table class="where-table">
+          <thead><tr><th>Data</th><th>Requirement</th><th>Stored in</th></tr></thead>
+          <tbody>
+            <tr><td>Shelf stock, counter sales</td><td>None: changes all day, no one needs a proof</td><td><i class="dot sqlite"></i>SQLite</td></tr>
+            <tr><td>Prescriptions</td><td>Tamper-evident; prove the current fill count</td><td><i class="dot immu"></i>immu-sqlite, versioned</td></tr>
+            <tr><td>Dispensing records</td><td>Never changed; prove any record to an inspector</td><td><i class="dot immu"></i>immu-sqlite, append-only</td></tr>
+          </tbody>
+        </table>
+        <p class="muted small">A dispense changes stock (plain), adds a dispensing record and counts down the prescription (ledgered)
+          in one SQLite transaction: it commits or rolls back as a whole, and the ledger records exactly that transaction.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="gutter" id="gutter" role="separator" aria-orientation="vertical" aria-label="Resize the pharmacy and the live view (arrow keys; double-click resets)"
+    aria-valuemin="25" aria-valuemax="80" aria-valuenow="54" tabindex="0" title="Drag to resize · double-click to reset"></div>
+
+  <!-- ======================= under the hood ======================= -->
+  <aside class="hood">
+    <nav class="tabs" role="tablist" data-group="hood">
+      <button role="tab" aria-selected="true" data-tab="cmds">Node.js commands</button>
+      <button role="tab" data-tab="bench">Benchmark</button>
+    </nav>
+
+    <section data-panel="cmds">
+      <div class="switchbar">
+        <div class="seg" role="group" aria-label="View">
+          <button data-view="live" aria-pressed="true">Live</button>
+          <button data-view="list" aria-pressed="false">List</button>
+        </div>
+        <span class="muted small" id="viewHint">Each call animated as it happens, with its measured time</span>
+      </div>
+
+      <div id="liveView" class="console">
+        <div class="chips">
+          <span class="chip">ledger <b id="cTx">–</b> <span id="cAlh"></span></span>
+          <span class="chip" id="cState">inspector <b>no proof yet</b></span>
+        </div>
+        <div class="cstats" id="cstats"></div>
+        <div class="ccount" id="ccount" aria-label="Counters: each one its own database writer"></div>
+        <div class="mapwrap"><svg id="map" viewBox="0 0 660 392" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Live map of database calls"></svg></div>
+        <div class="ctools">
+          <button class="cbtn pri" id="cAudit">run immu_audit</button>
+          <button class="cbtn danger" id="cTamper">tamper with the file</button>
+          <button class="cbtn" id="cPlay">☀ simulate a day</button>
+          <button class="cbtn" id="cRush" title="200 customers at once, served by both counters, 10 customers per transaction, in real time">rush: 200 customers</button>
+          <span class="chint">tamper edits app.db without the extension, like anyone with file access</span>
+        </div>
+        <div class="chain" id="chain"></div>
+        <div class="cfeed" id="cfeed"></div>
+      </div>
+
+      <div id="listView" hidden>
+        <div class="live" id="liveStats"></div>
+        <div class="feedhead"><span class="muted small">Every database call the app made, newest first. Times are measured around each call in Node.</span>
+          <button class="ghost small" id="clearFeed">Clear</button></div>
+        <div id="feed" class="feed"><p class="muted empty">Use the app on the left; its database calls appear here.</p></div>
+      </div>
+    </section>
+
+    <section data-panel="bench" hidden>
+      <div class="bar">
+        <label>Operations per test <select id="benchN"><option>100</option><option selected>200</option><option>500</option><option>1000</option></select></label>
+        <button id="runBench">Run benchmark</button>
+        <span id="benchStatus" class="muted small"></span>
+      </div>
+      <p class="muted small">Same Node process, same connection settings as the app, separate data (<code>bench.db</code>).
+        Writes are durable single-row commits (SQLite <code>synchronous = FULL</code> with <code>fullfsync</code> on macOS).
+        The plain and the ledgered table are in the same file; only the ledger differs.</p>
+      <div id="benchOut"></div>
+    </section>
+  </aside>
+</div>
+<dialog id="how" aria-labelledby="howTitle">
+  <div class="how-head"><b id="howTitle">How it works</b>
+    <a href="how-it-works.svg" target="_blank" rel="noopener" class="small">open full size</a>
+    <button class="ghost small" id="howClose" aria-label="Close">Close</button></div>
+  <div class="how-body"><img src="how-it-works.svg" alt="Diagram: the app sends ordinary SQL to an unchanged SQLite engine; generated triggers call immu_record, which stores each row version as an immudb entry in shadow tables of the same file, committed in the same transaction; publication functions hand out states and proofs to verifiers and to immu-ship for an immudb replica."></div>
+  <p class="how-foot muted small">In this app: prescriptions and dispenses take this path; stock and sales are plain tables in the same file.</p>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tip"></div>
+<script src="live.js"></script>
+<script src="app.js"></script>
+<script src="day.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+--- src/immu.c	2026-11-16 13:33:07
++++ build/perf-research/ledger/v2/immu.c	2026-11-18 21:22:33
+@@ -38,6 +38,7 @@
+   unsigned char owner[16];  /* random id of this connection */
+   int have_tx;              /* cur_tx and dv are set */
+   sqlite3_int64 cur_tx;     /* _immu_tx row this connection created last */
++  sqlite3_int64 cur_n;      /* PROTOTYPE: entries inserted into cur_tx (may overcount after ROLLBACK TO) */
+   unsigned int dv;          /* main database data version when it was created */
+   int64_t (*clock)(void *);
+   void *clock_ctx;
+@@ -842,13 +843,15 @@
+   if (done) return SQLITE_OK;
+   /* One pass, touching only entries whose position changes (none when the
+      rows were written in key order). */
+-  rc = exec_args(cs,
++  rc = SQLITE_OK; if (0) rc = exec_args(cs,
+                  "UPDATE main._immu_entries SET idx = r.pos FROM"
+                  " (SELECT key AS k, row_number() OVER (ORDER BY key) - 1 AS pos"
+                  "  FROM main._immu_entries WHERE tx_id = CAST(?1 AS INTEGER)) AS r"
+                  " WHERE _immu_entries.tx_id = CAST(?1 AS INTEGER) AND _immu_entries.key = r.k"
+                  "   AND _immu_entries.idx IS NOT r.pos",
+                  "i", tx);
++  if (rc == SQLITE_OK)
++    rc = exec_args(cs, "UPDATE main._immu_tx SET n_entries = (SELECT count(*) FROM main._immu_entries WHERE tx_id = ?1) WHERE tx_id = ?1", "i", tx);
+   if (rc == SQLITE_OK) rc = tx_compute(cs, tx, &h, alh);
+   if (rc == SQLITE_OK)
+     rc = exec_args(cs, "UPDATE main._immu_tx SET eh = ?2, alh = ?3, index_root = ?4 WHERE tx_id = ?1", "ibbb", tx,
+@@ -875,10 +878,11 @@
+   if (cs->have_tx && cs->dv == dv) {
+     /* Same data version: still the same SQLite transaction, if its row
+        survived ROLLBACK TO and failed statements. */
+-    rc = query_int(cs, n_entries,
+-                   "SELECT n_entries FROM main._immu_tx WHERE tx_id = ?1 AND owner = ?2 AND alh IS NULL", "ib",
++    sqlite3_int64 one = 0;
++    rc = query_int(cs, &one,
++                   "SELECT 1 FROM main._immu_tx WHERE tx_id = ?1 AND owner = ?2 AND alh IS NULL", "ib",
+                    cs->cur_tx, cs->owner, (int)sizeof cs->owner);
+-    if (rc == SQLITE_ROW) return SQLITE_OK;
++    if (rc == SQLITE_ROW) { *n_entries = cs->cur_n; return SQLITE_OK; }
+     if (rc != SQLITE_DONE) return rc;
+   }
+   /* First change in this SQLite transaction, or its row was rolled back. */
+@@ -905,6 +909,7 @@
+   cs->cur_tx = next;
+   cs->dv = dv;
+   cs->have_tx = 1;
++  cs->cur_n = 0;
+   *n_entries = 0;
+   return SQLITE_OK;
+ }
+@@ -1294,8 +1299,7 @@
+   /* Index every key, rows and catalog alike; a second change of the key in
+      this transaction sets the leaf again (decisions phase3-4 §6). */
+   if (cs->index_on && (rc = index_update(cs, key->p, key->n, cs->cur_tx, hv, deleted)) != SQLITE_OK) return rc;
+-  if (idx == n_entries)
+-    return exec_args(cs, "UPDATE main._immu_tx SET n_entries = n_entries + 1 WHERE tx_id = ?1", "i", cs->cur_tx);
++  if (idx == n_entries) { cs->cur_n++; return SQLITE_OK; }
+   return idx >= 0 && idx < n_entries ? SQLITE_OK : SQLITE_CORRUPT;
+ }
+ 

@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 920" width="1200" height="920" role="img" aria-labelledby="t d">
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<title id="t">How immu-sqlite works inside SQLite</title>
+<desc id="d">The application sends ordinary SQL to an unchanged SQLite engine. Generated triggers on ledgered tables call immu_record, which encodes the row as an immudb SQL entry and stores it in shadow tables in the same file and the same transaction, so one COMMIT writes data and ledger together. Publication functions hand out signed states and proofs in immudb formats to verifiers and to immu-ship, which feeds an immudb replica.</desc>
+<style>
+  .bg { fill: #fcfcfb; }
+  .t { font: 600 24px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0b0b0b; }
+  .st { font: 15px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #52514e; }
+  .h { font: 600 15px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0b0b0b; }
+  .b { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #52514e; }
+  .s { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #6b6a65; }
+  .m { font: 12px ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: #0b0b0b; }
+  .ms { font: 11px ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: #52514e; }
+  .lbl { font: 600 12px system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .box { fill: #ffffff; stroke: #d6d5ce; stroke-width: 1.2; }
+  .soft { fill: #f3f3ef; stroke: #d6d5ce; stroke-width: 1.2; }
+  .chip { fill: #f3f3ef; stroke: none; }
+  .codebg { fill: #f1f1ed; }
+  .sqlite { fill: #fdeee7; stroke: #eb6834; stroke-width: 1.6; }
+  .immu { fill: #e9f1fc; stroke: #2a78d6; stroke-width: 1.6; }
+  .immu2 { fill: #ffffff; stroke: #2a78d6; stroke-width: 1.2; }
+  .immudb { fill: #fdf4e1; stroke: #c98500; stroke-width: 1.6; }
+  .ver { fill: #e8f7ef; stroke: #138a4b; stroke-width: 1.6; }
+  .file { fill: none; stroke: #898781; stroke-width: 1.4; stroke-dasharray: 6 5; }
+  .commit { fill: #0b0b0b; }
+  .committ { font: 600 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #ffffff; }
+  .commits { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #d6d5ce; }
+  .a { fill: none; stroke-width: 2; }
+  .a-o { stroke: #eb6834; } .a-b { stroke: #2a78d6; } .a-y { stroke: #c98500; } .a-g { stroke: #138a4b; } .a-k { stroke: #52514e; }
+  .num { font: 700 12px system-ui, sans-serif; fill: #ffffff; text-anchor: middle; }
+  .n-o { fill: #eb6834; } .n-b { fill: #2a78d6; } .n-k { fill: #0b0b0b; }
+  .c-o { fill: #c4501f; } .c-b { fill: #1f62b3; } .c-y { fill: #9a6600; } .c-g { fill: #0f6e3b; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #131312; }
+    .t, .h, .m { fill: #f0efec; }
+    .st, .b, .ms { fill: #c3c2b7; }
+    .s { fill: #a3a29a; }
+    .box { fill: #1c1c1b; stroke: #3a3a37; }
+    .soft, .chip { fill: #232322; stroke: #3a3a37; }
+    .codebg { fill: #262624; }
+    .sqlite { fill: #2b1a12; stroke: #d95926; }
+    .immu { fill: #122136; stroke: #3987e5; }
+    .immu2 { fill: #1c1c1b; stroke: #3987e5; }
+    .immudb { fill: #2a2110; stroke: #c98500; }
+    .ver { fill: #10261a; stroke: #2fae6a; }
+    .file { stroke: #6b6a65; }
+    .commit { fill: #f0efec; } .committ { fill: #0b0b0b; } .commits { fill: #52514e; }
+    .a-o { stroke: #e7743f; } .a-b { stroke: #5a9bea; } .a-y { stroke: #e0a21a; } .a-g { stroke: #2fae6a; } .a-k { stroke: #a3a29a; }
+    .n-o { fill: #d95926; } .n-b { fill: #3987e5; } .n-k { fill: #f0efec; }
+    .n-k + .num { fill: #0b0b0b; }
+    .c-o { fill: #f0915f; } .c-b { fill: #7fb2f0; } .c-y { fill: #f2b632; } .c-g { fill: #5cc98f; }
+  }
+</style>
+<defs>
+  <marker id="ho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eb6834"/></marker>
+  <marker id="hb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a78d6"/></marker>
+  <marker id="hy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c98500"/></marker>
+  <marker id="hg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#138a4b"/></marker>
+</defs>
+
+<rect class="bg" width="1200" height="920"/>
+<text class="t" x="30" y="44">How immu-sqlite works inside SQLite</text>
+<text class="st" x="30" y="70">A loadable extension plus generated triggers: your SQL and your schema stay as they are; the ledger lives in the same file and commits with your data.</text>
+
+<!-- ============ the application ============ -->
+<rect class="box" x="30" y="100" width="230" height="250" rx="12"/>
+<text class="h" x="48" y="128">Your application</text>
+<text class="s" x="48" y="148">C · Python · Node · Bun · Rust · CLI</text>
+<text class="s" x="48" y="178">once per connection</text>
+<rect class="codebg" x="44" y="186" width="202" height="24" rx="5"/>
+<text class="m" x="52" y="203">load_extension("immu")</text>
+<text class="s" x="48" y="232">once per file / table (idempotent)</text>
+<rect class="codebg" x="44" y="240" width="202" height="42" rx="5"/>
+<text class="m" x="52" y="257">immu_init('appdb')</text>
+<text class="m" x="52" y="274">immu_enable('orders')</text>
+<text class="s" x="48" y="304">then ordinary SQL</text>
+<rect class="codebg" x="44" y="312" width="202" height="24" rx="5"/>
+<text class="m" x="52" y="329">BEGIN; INSERT …; COMMIT;</text>
+
+<!-- ============ the connection ============ -->
+<rect class="box" x="290" y="100" width="480" height="250" rx="12"/>
+<text class="h" x="308" y="128">One process: your SQLite connection</text>
+
+<rect class="sqlite" x="308" y="142" width="196" height="192" rx="10"/>
+<text class="h" x="324" y="168">SQLite engine</text>
+<text class="lbl c-o" x="324" y="188">unchanged, 3.37 or later</text>
+<text class="b" x="324" y="214">parser · VM · B-tree</text>
+<text class="b" x="324" y="234">pager · journal / WAL</text>
+<text class="b" x="324" y="260">runs your statements</text>
+<text class="b" x="324" y="280">and the generated triggers;</text>
+<text class="b" x="324" y="300">its transaction is the</text>
+<text class="b" x="324" y="320">ledger's transaction</text>
+
+<rect class="immu" x="520" y="142" width="234" height="192" rx="10"/>
+<text class="h" x="536" y="168">immu-sqlite extension</text>
+<text class="lbl c-b" x="536" y="188">one C file, no dependencies</text>
+<rect class="immu2" x="534" y="198" width="206" height="38" rx="6"/>
+<text class="lbl c-b" x="544" y="214">publish</text>
+<text class="ms" x="598" y="214">immu_state()</text>
+<text class="s" x="544" y="229">states and proofs, committed only</text>
+<rect class="immu2" x="534" y="242" width="206" height="38" rx="6"/>
+<text class="lbl c-b" x="544" y="258">check</text>
+<text class="ms" x="586" y="258">immu_verify_*()</text>
+<text class="s" x="544" y="273">verify proofs; immu_audit the file</text>
+<rect class="immu2" x="534" y="286" width="206" height="38" rx="6"/>
+<text class="lbl c-b" x="544" y="302">write</text>
+<text class="ms" x="584" y="302">immu_record()</text>
+<text class="s" x="544" y="317">encode row as immudb entry</text>
+
+<!-- ① app -> engine -->
+<path class="a a-o" d="M260 200 H304" marker-end="url(#ho)"/>
+<circle class="n-o" cx="282" cy="186" r="10"/><text class="num" x="282" y="190">1</text>
+
+<!-- ============ outside: verifier and replica ============ -->
+<rect class="ver" x="800" y="100" width="370" height="118" rx="12"/>
+<text class="h" x="818" y="128">Verifier: auditor, inspector, client</text>
+<text class="b" x="818" y="152">checks signed states and proofs with</text>
+<text class="m" x="818" y="172">immu_verify.c</text><text class="b" x="922" y="172">(standalone, no SQLite)</text>
+<text class="b" x="818" y="192">or the same checks in SQL; also accepts</text>
+<text class="b" x="818" y="210">immudb's own proofs (same formats)</text>
+
+<rect class="immudb" x="800" y="232" width="370" height="118" rx="12"/>
+<text class="h" x="818" y="260">immu-ship → immudb replica (optional)</text>
+<text class="b" x="818" y="284">ships each committed transaction with</text>
+<text class="m" x="818" y="304">immu_export_tx</text><text class="b" x="930" y="304">→ immudb replicateTx</text>
+<text class="b" x="818" y="324">byte-identical, so immudb's own clients</text>
+<text class="b" x="818" y="342">verify the same transactions</text>
+
+<path class="a a-g" d="M740 214 C 772 214, 770 160, 796 160" marker-end="url(#hg)"/>
+<path class="a a-y" d="M740 222 C 776 222, 768 292, 796 292" marker-end="url(#hy)"/>
+
+
+<!-- ============ the file ============ -->
+<rect class="file" x="30" y="392" width="1140" height="316" rx="16"/>
+<text class="h" x="50" y="420">app.db: one ordinary SQLite file</text>
+
+<!-- your tables -->
+<rect class="box" x="50" y="436" width="520" height="190" rx="12"/>
+<text class="h" x="68" y="462">Your tables</text>
+<rect class="sqlite" x="66" y="474" width="488" height="96" rx="8"/>
+<text class="m" x="80" y="496">orders (id INTEGER PRIMARY KEY, customer TEXT, total REAL) STRICT</text>
+<text class="lbl c-o" x="80" y="516">ledgered: live rows as always, plus generated triggers</text>
+<rect class="immu2" x="80" y="526" width="460" height="34" rx="6"/>
+<text class="ms" x="90" y="541">AFTER INSERT / AFTER UPDATE / BEFORE DELETE (versioned)</text>
+<text class="m" x="90" y="555">SELECT immu_record(table_id, op, NEW.id)</text>
+<rect class="soft" x="66" y="580" width="488" height="34" rx="8"/>
+<text class="m" x="80" y="602">sessions, cache, stock …</text>
+<text class="s" x="270" y="602">plain tables: untouched, no overhead</text>
+
+<!-- shadow tables -->
+<rect class="immu" x="600" y="436" width="550" height="190" rx="12"/>
+<text class="h" x="618" y="462">The ledger: shadow tables in the same file</text>
+<text class="lbl c-b" x="618" y="480">immudb's transaction format, byte for byte</text>
+<rect class="immu2" x="616" y="492" width="256" height="38" rx="6"/>
+<text class="m" x="626" y="508">_immu_entries</text><text class="s" x="626" y="523">every row version, immudb-encoded</text>
+<rect class="immu2" x="880" y="492" width="256" height="38" rx="6"/>
+<text class="m" x="890" y="508">_immu_tx</text><text class="s" x="890" y="523">one row per transaction: Eh, Alh, BlRoot</text>
+<rect class="immu2" x="616" y="536" width="256" height="38" rx="6"/>
+<text class="m" x="626" y="552">_immu_nodes</text><text class="s" x="626" y="567">hash tree over all Alh values</text>
+<rect class="immu2" x="880" y="536" width="256" height="38" rx="6"/>
+<text class="m" x="890" y="552">_immu_tables / _immu_columns</text><text class="s" x="890" y="567">catalog with immudb ids</text>
+<rect class="immu2" x="616" y="580" width="256" height="38" rx="6"/>
+<text class="m" x="626" y="596">_immu_meta / _immu_states</text><text class="s" x="626" y="611">name, signer key, states handed out</text>
+<rect class="immu2" x="880" y="580" width="256" height="38" rx="6"/>
+<text class="m" x="890" y="596">_immu_index (optional)</text><text class="s" x="890" y="611">proves current value or absence</text>
+
+<!-- commit band -->
+<rect class="commit" x="50" y="640" width="1100" height="52" rx="10"/>
+<circle class="n-o" cx="76" cy="666" r="11"/><text class="num" x="76" y="670">5</text>
+<text class="committ" x="96" y="662">COMMIT: SQLite writes your rows and the ledger rows in one atomic, durable transaction (synchronous = FULL)</text>
+<text class="commits" x="96" y="682">one committed SQLite transaction = exactly one immudb transaction · ROLLBACK removes both · no commit or rollback hooks are installed</text>
+
+<!-- ② engine writes row (+ trigger fires) -->
+<path class="a a-o" d="M380 334 V 468" marker-end="url(#ho)"/>
+<circle class="n-o" cx="380" cy="372" r="10"/><text class="num" x="380" y="376">2</text>
+<text class="lbl c-o" x="394" y="368">writes the row,</text>
+<text class="lbl c-o" x="394" y="384">fires the trigger</text>
+
+<!-- ③ trigger calls immu_record -->
+<path class="a a-b" d="M540 543 H 585 V 330" marker-end="url(#hb)"/>
+<circle class="n-b" cx="585" cy="372" r="10"/><text class="num" x="585" y="376">3</text>
+
+<!-- ④ immu_record writes entries -->
+<path class="a a-b" d="M700 324 C 700 380, 744 380, 744 432" marker-end="url(#hb)"/>
+<circle class="n-b" cx="724" cy="378" r="10"/><text class="num" x="724" y="382">4</text>
+
+<text class="lbl c-b" x="600" y="368">trigger calls</text>
+<text class="lbl c-b" x="600" y="384">immu_record(pk)</text>
+<text class="lbl c-b" x="760" y="374">reads the row, encodes it, upserts the entry:</text>
+<text class="lbl c-b" x="760" y="390">same file, same transaction</text>
+
+<!-- ============ bottom: the write path and what stays the same ============ -->
+<rect class="box" x="30" y="728" width="560" height="170" rx="12"/>
+<text class="h" x="48" y="756">The write path, step by step</text>
+<text class="b" x="48" y="782"><tspan class="lbl c-o">1</tspan>  The app runs ordinary SQL in its own transaction.</text>
+<text class="b" x="48" y="802"><tspan class="lbl c-o">2</tspan>  SQLite writes the row; the generated trigger fires.</text>
+<text class="b" x="48" y="822"><tspan class="lbl c-b">3</tspan>  The trigger passes only the primary key to immu_record.</text>
+<text class="b" x="48" y="842"><tspan class="lbl c-b">4</tspan>  immu_record reads the row itself, encodes it, adds the entry.</text>
+<text class="b" x="48" y="862"><tspan class="lbl c-o">5</tspan>  COMMIT makes row and entry durable together.</text>
+<text class="b" x="48" y="882">    Hashes (Eh, Alh) are computed on the first publication after it.</text>
+
+<rect class="box" x="610" y="728" width="560" height="170" rx="12"/>
+<text class="h" x="628" y="756">What stays the same, what is checked</text>
+<text class="b" x="628" y="782">• No SQLite patch or fork, no hooks: your own hooks keep working.</text>
+<text class="b" x="628" y="802">• Reads of ledgered tables run at plain SQLite speed.</text>
+<text class="b" x="628" y="822">• Proofs and states only ever cover committed transactions.</text>
+<text class="b" x="628" y="842">• Edits behind the extension's back: immu_audit and proofs fail.</text>
+<text class="b" x="628" y="862">• Unsupported tables are refused with the reason, never degraded.</text>
+<text class="b" x="628" y="882">• Without the extension the file still opens; ledgered tables are read-only.</text>
+</svg>

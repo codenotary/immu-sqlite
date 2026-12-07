@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# W6: rusqlite (bundled SQLite) + loadable extension. Built with
+# `cargo build --offline --locked`; needs the crates in Cargo.lock already in
+# ~/.cargo/registry (no download).
+[package]
+name = "immu-wrapper-rusqlite"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-only"
+
+[dependencies]
+rusqlite = { version = "=0.32.1", features = ["bundled", "load_extension"] }

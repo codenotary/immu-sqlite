@@ -1,0 +1,3 @@
+base nopm 20431 tpm 45186 ok True walmax 1194 chk 0
+v5 nopm 11805 tpm 26145 ok True walmax 443 chk 0
+v5noidx nopm 26947 tpm 59665 ok True walmax 604 chk 0

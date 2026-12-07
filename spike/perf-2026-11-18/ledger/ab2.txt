@@ -1,0 +1,24 @@
+R1 sqlite   user=0.35s cpu_total=1.49s wall=10.65s     
+220.1 12.85 25.0     
+R1 base     user=1.70s cpu_total=4.48s wall=25.02s     
+675.8 37.53 176.7     
+R1 v5       user=1.25s cpu_total=3.34s wall=11.13s     
+493.3 35.11 130.0     
+R1 v5-noidx user=1.11s cpu_total=2.88s wall=17.09s     
+426.0 21.99 130.0     
+R2 sqlite   user=0.35s cpu_total=1.43s wall=9.42s     
+211.6 12.85 25.0     
+R2 base     user=1.64s cpu_total=4.00s wall=16.14s     
+597.9 37.53 176.7     
+R2 v5       user=1.26s cpu_total=3.64s wall=16.25s     
+535.8 35.11 130.0     
+R2 v5-noidx user=1.09s cpu_total=2.76s wall=15.47s     
+405.5 21.99 130.0     
+R3 sqlite   user=0.37s cpu_total=1.48s wall=14.05s     
+221.3 12.85 25.0     
+R3 base     user=1.56s cpu_total=3.62s wall=12.88s     
+540.8 37.53 176.7     
+R3 v5       user=1.24s cpu_total=3.42s wall=16.74s     
+500.9 35.11 130.0     
+R3 v5-noidx user=1.07s cpu_total=2.68s wall=15.79s     
+388.6 21.99 130.0     

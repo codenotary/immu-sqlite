@@ -1,0 +1,9 @@
+enable 13.4 s wall 2.5 s cpu
+engine immu-idx ts memory cache 0 flush 0: 800 tx in 6.80 s wall 1.50 s cpu; checkpoints 1.88 s wall 0.30 s cpu, 121.7 MiB to main; syncs 749
+type              n   wall_us    cpu_us   wal_KiB  subj_KiB     keys chunkrd   n_ins   n_upd  hashes   stmts   spill
+new_order       351      8104      1926     630.9       0.0     22.7    90.5     3.2    86.3   489.5    89.5    0.00
+payment         351      2773       562     163.2       0.0      4.0    17.1     0.3    15.8    88.1    16.1    0.00
+order_status     31       266        52       0.0       0.0      0.0     0.0     0.0     0.0     0.0     0.0    0.00
+delivery         34     31631      9223    2428.1       0.0    129.6   511.3     0.0   510.3  2793.4   510.3  171.06
+stock_level      33       484       466       0.0       0.0      0.0     0.0     0.0     0.0     0.0     0.0    0.00
+last finalized tx 1431 root 62A3F6F845967304C81EBB0BEF4C8D3BA4F3696B99DE3395935D804CCDC0A06A

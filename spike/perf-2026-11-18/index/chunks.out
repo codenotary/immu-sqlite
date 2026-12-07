@@ -1,0 +1,25 @@
+== C=4
+enable 63.3 s wall 20.8 s cpu
+size 1
+engine immu-idx ts memory cache 0 flush 0: 3000 tx in 16.88 s wall 6.90 s cpu; checkpoints 4.68 s wall 1.72 s cpu, 691.7 MiB to main; syncs 2776
+type              n   wall_us    cpu_us   wal_KiB  subj_KiB     keys chunkrd   n_ins   n_upd  hashes   stmts   spill
+new_order      1370      5490      2184     739.9       0.0     23.1   134.1    29.3   520.1   540.8   542.6    0.00
+payment        1256      1833       536     173.7       0.0      4.0    23.8     2.4    91.1    92.8    92.9    0.00
+delivery        123     18810     11845    2961.3       0.0    131.0   785.7     0.0  3057.6  3057.6  3057.6  303.93
+== C=6
+enable 54.3 s wall 19.6 s cpu
+size 1
+engine immu-idx ts memory cache 0 flush 0: 3000 tx in 20.16 s wall 7.72 s cpu; checkpoints 6.09 s wall 1.60 s cpu, 642.4 MiB to main; syncs 2779
+type              n   wall_us    cpu_us   wal_KiB  subj_KiB     keys chunkrd   n_ins   n_upd  hashes   stmts   spill
+new_order      1370      6204      2572     771.2       0.0     23.1    94.1    29.3   520.1   540.8   542.6    0.00
+payment        1256      2000       641     186.3       0.0      4.0    16.4     2.4    91.1    92.8    92.9    0.00
+delivery        123     24285     14087    3003.2       0.0    131.0   540.0     0.0  3057.6  3057.6  3057.6  314.41
+== C=7
+enable 42.6 s wall 21.4 s cpu
+size 1
+engine immu-idx ts memory cache 0 flush 0: 3000 tx in 15.87 s wall 9.19 s cpu; checkpoints 4.64 s wall 1.87 s cpu, 820.7 MiB to main; syncs 2773
+type              n   wall_us    cpu_us   wal_KiB  subj_KiB     keys chunkrd   n_ins   n_upd  hashes   stmts   spill
+new_order      1370      4966      3096     894.3       0.0     23.1    80.0    29.3   520.1   540.8   542.6    0.00
+payment        1256      1472       676     202.3       0.0      4.0    13.8     2.4    91.1    92.8    92.9    0.00
+delivery        123     20462     17649    3821.6       0.0    131.0   476.9     0.0  3057.6  3057.6  3057.6  515.15
+== C=5

@@ -1,0 +1,4 @@
+{"loadckpt": 0, "r": {"engine": "immu", "warehouses": 4, "pagesize": 0, "load_s": 35.2, "db_mib": 1203}}
+{"loadckpt": 1000, "r": {"engine": "immu", "warehouses": 4, "pagesize": 0, "load_s": 40.0, "db_mib": 1203}}
+{"loadckpt": 1000, "r": {"engine": "immu-idx", "warehouses": 4, "pagesize": 0, "load_s": 360.1, "db_mib": 1614}}
+{"loadckpt": 0, "r": {"engine": "immu-idx", "warehouses": 4, "pagesize": 0, "load_s": 216.0, "db_mib": 1614}}
